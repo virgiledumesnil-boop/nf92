@@ -12,6 +12,10 @@ $date = date('Y-m-d');
 $erreur = false;
 $erreur_type = false;
 
+if(!$erreur){
+    $age = date_diff(date_create($date_naissance),date_create($date));
+}
+
 if (empty($nom) || empty($prenom) || empty($date_naissance) || ($age->y < 15) || ($age->y > 100) || ($date_naissance > $date) || (strlen($date_naissance) !== 10)) {
 $erreur = true;
     if (empty($nom)){
@@ -37,15 +41,11 @@ $erreur = true;
     }   
 }
 
-if(!$erreur){
-    $age = date_diff(date_create($date_naissance),date_create($date));
-}
-
 $homonyme=false;
 if (!$erreur && !$confirme) {
     require 'connexion.php';
-    $nom_sec = mysqli_real_escape_string($nom);
-    $prenom_sec = mysqli_real_escape_string($prenom);
+    $nom_sec = mysqli_real_escape_string($connect,$nom);
+    $prenom_sec = mysqli_real_escape_string($connect,$prenom);
     
     $query = "SELECT * FROM eleves WHERE nom='$nom_sec' AND prenom='$prenom_sec'";
     $result = mysqli_query($connect, $query);

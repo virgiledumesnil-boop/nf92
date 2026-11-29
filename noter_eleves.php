@@ -1,0 +1,116 @@
+<?php
+
+$idseance = isset($_POST['idseance']) ? intval($_POST['idseance']) : '';
+$notes = isset($_POST['notes']) && is_array($_POST['notes'])? $_POST['notes'] : [];
+
+$erreur = false;
+$erreur_eleves = [];
+$mise_a_jour_reussie = false;
+
+
+if ($idseance <= 0 || empty($notes)) {
+    $erreur = true;
+}
+
+if (!$erreur) {
+    foreach ($notes as $ideleve => $note) {
+        if ($note === '' || !is_numeric($note) || $note < 0 || $note > 20) {
+            $erreur = true;
+            $erreurs_eleves[] = intval($ideleve);
+        }
+    }
+}
+
+if (!$erreur) {
+    require 'connexion.php';
+
+    $tout_ok = true;
+    foreach ($notes as $ideleve => $note) {
+        $ideleve_sec = intval($ideleve);
+        $note_sec = intval($note);
+
+        $query = "UPDATE inscription SET note = $note_sec WHERE idseance = $idseance AND ideleve = $ideleve_sec";
+        if (!mysqli_query($connect, $query)) {
+            $tout_ok = false;
+        }
+    }
+
+    if ($tout_ok) {
+        $mise_a_jour_reussie = true;
+    }
+    mysqli_close($connect);
+}
+?>
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Enregistrement des notes</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <?php if ($erreur && $idseance > 0 && !empty($notes)): ?>
+        <h1>Corriger les notes</h1>
+        <div class="form-container">
+            <form action="noter_eleves.php" method="post">
+                <input type="hidden" name="idseance" value="<?php echo $idseance; ?>">
+
+                <?php
+                require 'connexion.php';
+                foreach ($notes as $ideleve => $note_saisie) {
+                    $ideleve_sec = intval($ideleve);
+                    $res = mysqli_query($connect, "SELECT prenom, nom FROM eleves WHERE ideleve = $ideleve_sec");
+                    $eleve = mysqli_fetch_assoc($res);
+
+                    $a_une_erreur = in_array($ideleve_sec, $erreurs_eleves);
+                    $classe_input = $a_une_erreur ? "class='erreur-champ'" : "";
+
+                    echo "<div class='form-group'>";
+                    echo "<label for='note_$ideleve_sec'>Note de " . htmlspecialchars($eleve['prenom'] . " " . $eleve['nom']) . " :</label>";
+                    echo "<input type='number' id='note_$ideleve_sec' name='notes[$ideleve_sec]' min='0' max='20' value='" . htmlspecialchars($note_saisie) . "' $classe_input required>";
+                    if ($a_une_erreur) {
+                        echo "<span class='texte-erreur'>La note doit être comprise entre 0 et 20.</span>";
+                    }
+                    echo "</div>";
+                }
+                mysqli_close($connect);
+                ?>
+
+                <div class="form-actions">
+                    <input type="submit" value="Corriger les notes">
+                </div>
+            </form>
+        </div>
+
+    <?php elseif ($mise_a_jour_reussie): ?>
+        <h1>Opération réussie</h1>
+        <div class="resultat-carte">
+            <p style="color: #457B9D; font-weight: bold;">Toutes les notes ont été enregistrées avec succès :</p>
+            <hr style="border: 0; border-top: 1px solid #e1e4e8; margin: 15px 0;">
+            <?php
+            require 'connexion.php';
+            foreach ($notes as $ideleve => $note) {
+                $ideleve_sec = intval($ideleve);
+                $res = mysqli_query($connect, "SELECT prenom, nom FROM eleves WHERE ideleve = $ideleve_sec");
+                $eleve = mysqli_fetch_assoc($res);
+                echo "<p><strong>" . htmlspecialchars($eleve['prenom'] . " " . $eleve['nom']) . " :</strong> " . intval($note) . " / 20</p>";
+            }
+            mysqli_close($connect);
+            ?>
+            <div class="back-home">
+                <a href="validation_seance.php" target="contenu" class="valider">Noter une autre séance</a>
+                <a href="accueil.html" target="contenu" class="continuer">Retour à l'accueil</a>
+            </div>
+        </div>
+
+    <?php else: ?>
+        <h1>Erreur technique</h1>
+        <div class="resultat-carte" style="border-left-color: #E63946;">
+            <p>Impossible d'enregistrer les notes ou données manquantes.</p>
+        </div>
+    <?php endif; ?>
+
+</body>
+</html>
