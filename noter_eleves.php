@@ -1,10 +1,11 @@
 <?php
+date_default_timezone_set('Europe/Paris');
 
-$idseance = isset($_POST['idseance']) ? intval($_POST['idseance']) : '';
+$idseance = isset($_POST['idseance']) ? intval($_POST['idseance']) : 0;
 $notes = isset($_POST['notes']) && is_array($_POST['notes'])? $_POST['notes'] : [];
 
 $erreur = false;
-$erreur_eleves = [];
+$erreurs_eleves = [];
 $mise_a_jour_reussie = false;
 
 
@@ -40,6 +41,24 @@ if (!$erreur) {
     }
     mysqli_close($connect);
 }
+
+if(!$erreur){
+    require 'connexion.php';
+    $query_seance = "SELECT * FROM seances WHERE `idseance`=" . $idseance . "";
+    $result_seance = mysqli_query($connect,$query_seance);
+    if (!$result_seance) {
+        die("Query failed: $query_seance" . mysqli_error($connect));
+    } 
+    else {
+        $seance = mysqli_fetch_assoc($result_seance);
+        $date_seance = $seance['DateSeance'];
+        if($date_seance > date('Y-m-d')){
+            $erreur = TRUE;
+            $erreur_type = "seance_futur";
+        }
+    }
+}
+
 ?>
 
 <!DOCTYPE html>

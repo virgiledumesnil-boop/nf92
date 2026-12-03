@@ -32,7 +32,8 @@ $erreur = true;
 
 if (!$erreur) {
     require 'connexion.php';
-    $query = "SELECT * FROM seances WHERE `DateSeance`='$date' AND `Idtheme`='$idtheme'";
+    $date_sec = mysqli_real_escape_string($connect, $date);
+    $query = "SELECT * FROM seances WHERE `DateSeance`='$date_sec' AND `Idtheme`='$idtheme'";
     $result = mysqli_query($connect, $query);
     if ($result) {
         if (mysqli_num_rows($result)>0){
@@ -117,9 +118,9 @@ if (!$erreur) {
 
                     <div class="form-group">
                         <label for="EffMax">Effectif maximum</label>
-                        <input type="number" name="EffMax" id="EffMax" value="<?php echo "$EffMax" ?>" min="1" <?php if($erreur_type=="EffMax" || $erreur_type="Effectif_négatif"){echo "class='erreur-champ'";} ?> required>
+                        <input type="number" name="EffMax" id="EffMax" value="<?php echo htmlspecialchars($EffMax); ?>" min="1" <?php if($erreur_type=="EffMax" || $erreur_type=="Effectif_négatif"){echo "class='erreur-champ'";} ?> required>
                         <?php if($erreur_type=="EffMax"){echo "<span class='texte-erreur'>veuillez rentrer un effectif max</span>";} ?>
-                        <?php if($erreur_type="Effectif_négatif"){echo "<span class='text-erreur'>L'effectif max doit etre positif et non nul";} ?>
+                        <?php if($erreur_type=="Effectif_négatif"){echo "<span class='texte-erreur'>L'effectif max doit etre positif et non nul";} ?>
                     </div>
 
                     <div class="form-actions">

@@ -145,7 +145,7 @@ if (!$erreur) {
                 <script>
                 document.addEventListener('DOMContentLoaded', function() {
                     const zoneCalendrier = document.getElementById('calendrier-eleve');
-                    const mesSeances = <?php echo json_encode($calendrier); ?>;
+                    const mesSeances = <?php echo json_encode($calendrier, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
                     const calendar = new FullCalendar.Calendar(zoneCalendrier, {
                         initialView: 'dayGridMonth',
                         locale: 'fr',

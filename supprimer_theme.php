@@ -2,6 +2,7 @@
 $idtheme_form = isset($_POST['idtheme']) ? intval($_POST['idtheme']) : '';
 
 $erreur = false;
+$erreur_type = false;
 $suppression_reussie = false;
 
 if (empty($idtheme_form)) {
@@ -11,8 +12,8 @@ if (empty($idtheme_form)) {
 
 if (!$erreur) {
     require 'connexion.php';
-    $query = "SELECT * FROM themes WHERE `idtheme`=$idtheme_form";
-    $result = mysqli_query($connect, $query);
+    $query_theme = "SELECT * FROM themes WHERE `idtheme`=$idtheme_form";
+    $result = mysqli_query($connect, $query_theme);
     if ($result) {
         if (mysqli_num_rows($result)==0){
             $erreur = true;
@@ -24,17 +25,23 @@ if (!$erreur) {
 
 if (!$erreur) {
     require 'connexion.php';
-    $query = "SELECT * FROM themes WHERE `idtheme`=$idtheme_form";
-    $reslut = mysqli_query($connect,$query);
+    $query_theme = "SELECT * FROM themes WHERE `idtheme`=$idtheme_form";
+    $result = mysqli_query($connect, $query_theme);
     $theme = mysqli_fetch_assoc($result);
     $nom_theme = $theme['nom'];
     $description = $theme['descriptif'];
-            
-    $query = "UPDATE `themes` SET `supprime`= 1 WHERE idtheme = '$idtheme'";
-    if (mysqli_query($connect, $query)) {
-        $suppression_reussie = true;
+    $supprime = $theme['supprime'];
+    if ($supprime == 1) {
+        $erreur = true;
+        $erreur_type = "deja_supprime";
     }
-    mysqli_close($connect);
+    else { 
+        $query_suppression = "UPDATE `themes` SET `supprime`= 1 WHERE idtheme = '$idtheme_form'";
+        if (mysqli_query($connect, $query_suppression)) {
+            $suppression_reussie = true;
+        }
+        mysqli_close($connect);
+    }
 }
 
 ?>
@@ -73,6 +80,9 @@ if (!$erreur) {
                         echo "<option value='" . $row['idtheme'] . "' $selected>" . htmlspecialchars($row['nom']) . "</option>";
                     }
                     echo "</select>";
+                    if($erreur_type=="idtheme"){echo "<span class='texte-erreur'>Veuillez sélectionner un thème</span>";}
+                    if($erreur_type=="existe_pas"){echo "<span class='texte-erreur'>Ce thème n'existe pas</span>";}
+                    if($erreur_type=="deja_supprime"){echo "<span class='texte-erreur'>Ce thème a déjà été supprimé</span>";}
                 }
                 ?>
 
@@ -83,18 +93,18 @@ if (!$erreur) {
                     </div>
             </form>
         </div>
-        <?php elseif ($insertion_reussie): ?>
+        <?php elseif ($suppression_reussie): ?>
             <h1>Opération réussie</h1>
             <div class="resultat-carte">
                 <p><strong>Nom du theme :</strong> <?php echo htmlspecialchars($nom_theme); ?></p>
                 <p><strong>Description :</strong> <?php echo htmlspecialchars($description_theme); ?></p>
                 <hr style="border: 0; border-top: 1px solid #e1e4e8; margin: 15px 0;">
-                <?php if($insertion == "creation"){echo "<p style='color: #457B9D; font-weight: bold;'>Le theme a été ajouté avec succès à la base de données.</p>";}; ?>
-                <?php if($insertion == "reactivation"){echo"<p style ='color: #457B9D; font-weight: bold;'>Le theme a été réactivé avec succès à la base de données.</p>";}; ?>
-                <div class="back-home">
-                    <a href="supression_theme.php" target="contenu" class="valider">Supprimer un autre thème</a>
-                    <a href="accueil.html" target="contenu" class="continuer">Retour à l'accueil</a>
-                </div>
+                <p style='color: #457B9D; font-weight: bold;'>Le theme a été supprimé avec succès de la base de données.</p>
+            </div>
+            <div class="back-home">
+                <a href="suppression_theme.php" target="contenu" class="valider">Supprimer un autre thème</a>
+                <a href="accueil.html" target="contenu" class="continuer">Retour à l'accueil</a>
+            </div>
             </div>
         <?php else: ?>
             <h1>Erreur technique</h1>

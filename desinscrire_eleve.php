@@ -4,6 +4,7 @@ $inscriptions_post = isset($_POST['inscriptions']) ? $_POST['inscriptions'] : ''
 $identifiants = explode('-', $inscriptions_post);
 $idseance_form = isset($identifiants[0]) ? intval($identifiants[0]) : '';
 $ideleve_form  = isset($identifiants[1]) ? intval($identifiants[1]) : '';
+date_default_timezone_set('Europe/Paris');
 
 $erreur = false;
 $suppression_reussie = false;
@@ -30,6 +31,20 @@ if (!$erreur) {
         if($num_row == 0) {
             $erreur = true;
             $erreur_type = "pas_inscrit";
+        }   
+    }
+    mysqli_close($connect);
+}
+
+if (!$erreur) {
+    require 'connexion.php';
+    $query = "SELECT * FROM seances WHERE `idseance`= $idseance_form";
+    $result = mysqli_query($connect, $query);
+    if ($result) {
+        $date_seance = mysqli_fetch_assoc($result)['DateSeance'];
+        if($date_seance < date('Y-m-d')) {
+            $erreur = true;
+            $erreur_type = "seance_passée";
         }   
     }
     mysqli_close($connect);
@@ -121,6 +136,7 @@ if (!$erreur) {
                     if($erreur_type=="eleve"){echo"<span class='texte-erreur'>L'eleve n'as pas été identifié</span>";}
                     if($erreur_type=="seance"){echo"<span class='texte-erreur'>La séance n'as pas été identifié</span>";}
                     if($erreur_type=="pas_inscrit"){echo"<span class='texte-erreur'>L'élève n'est pas inscrit à la séance</span>";}
+                    if($erreur_type=="seance_passée"){echo"<span class='texte-erreur'>La séance est déjà passée</span>";}
                 }
                 mysqli_close($connect);
                 ?>
@@ -164,7 +180,7 @@ if (!$erreur) {
                 <hr style="border: 0; border-top: 1px solid #e1e4e8; margin: 15px 0;">
                 <p style="color: #457B9D; font-weight: bold;">L'élève a été desinscrit de la séance avec succès.</p>
                 <div class="back-home">
-                    <a href="desinscription_eleve.php" target="contenu" class="valider">Desinscrire un autre élève</a>
+                    <a href="desinscription_seance.php" target="contenu" class="valider">Desinscrire un autre élève</a>
                     <a href="accueil.html" target="contenu" class="continuer">Retour à l'accueil</a>
                 </div>
             </div>

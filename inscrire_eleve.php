@@ -22,23 +22,35 @@ $erreur = true;
 }
 
 if (!$erreur) {
-    require 'connexion.php';        
+    require 'connexion.php';
+
     $query = "SELECT * FROM seances WHERE `idseance`= $idseance";
     $result = mysqli_query($connect, $query);
-    if ($result) {
-        $EffMax = mysqli_fetch_assoc($result)['EffMax'];
-    }
-    $query = "SELECT * FROM inscription WHERE `idseance`= $idseance";
-    $result = mysqli_query($connect, $query);
-    if ($result) {
-        $nb_inscrit = mysqli_num_rows($result);
-    }
 
-    if($EffMax <= $nb_inscrit){
-        $erreur = TRUE;
-        $erreur_type = "plus_de_place";
+    if(!$result && mysqli_num_rows($result) == 0){
+        $erreur = true;
+        $erreur_type = "seance_inexistante";
     }
+    else {
+        $seance = mysqli_fetch_assoc($result);
+        $EffMax = $seance['EffMax'];
 
+        if ($seance['DateSeance'] < $date) {
+            $erreur = true;
+            $erreur_type = "seance_passee";
+        }
+        else {
+            $query_inscr = "SELECT * FROM inscription WHERE `idseance`= $idseance";
+            $result_inscr = mysqli_query($connect, $query_inscr);
+            if ($result_inscr) {
+                $nb_inscrit = mysqli_num_rows($result_inscr);
+                if ($EffMax <= $nb_inscrit) {
+                    $erreur = true;
+                    $erreur_type = "plus_de_place";
+                }
+            }
+        }
+    }
 
     mysqli_close($connect);
 }
@@ -53,6 +65,17 @@ if (!$erreur) {
             $erreur = true;
             $erreur_type = "existe_deja";
         }   
+    }
+    mysqli_close($connect);
+}
+
+if (!$erreur) {
+    require 'connexion.php';        
+    $query = "SELECT * FROM eleves WHERE `ideleve`='" . $ideleve . "'";
+    $result = mysqli_query($connect, $query);
+    if (mysqli_num_rows($result) == 0) {
+        $erreur = true;
+        $erreur_type = "eleve_inexistant";
     }
     mysqli_close($connect);
 }
@@ -96,7 +119,7 @@ if (!$erreur) {
                 } 
                 else {
                     echo "<label for='eleve'>Eleves disponibles :</label>";
-                    $classe_select = ($erreur_type == "eleve" || $erreur_type == "existe_deja" || $erreur_type == "plus_de_place") ? "class='erreur-champ'" : "";
+                    $classe_select = ($erreur_type == "eleve" || $erreur_type == "existe_deja" || $erreur_type == "eleve_inexistant") ? "class='erreur-champ'" : "";
                     echo "<select name='eleve' size='1' $classe_select required>";
                     while ($row = mysqli_fetch_assoc($resultat)) {
                         $selected = ($row['ideleve']==$ideleve) ? "selected" : "";
@@ -106,7 +129,7 @@ if (!$erreur) {
                     echo "</select>";
                     if ($erreur_type == "eleve"){echo "<span class='texte-erreur'>Veuillez choisir un élève</span>";}
                     if ($erreur_type == "existe_deja"){echo "<span class='texte-erreur'>l'élève est deja inscrit à cette séance</span>";}
-                    if ($erreur_type == "plus_de_place"){echo "<span class='texte-erreur'>La séance n'as plus de place</span>";}
+                    if ($erreur_type == "eleve_inexistant"){echo "<span class='texte-erreur'>l'élève n'existe pas dans la base de données</span>";}
                     echo "</div>";
                     echo "<div class='form-group'>";
                 }
@@ -118,7 +141,7 @@ if (!$erreur) {
                 } 
                 else {
                     echo "<label for='seance'>Séances disponibles :</label>";
-                    $classe_select = ($erreur_type == "seance" || $erreur_type == "existe_deja") ? "class='erreur-champ'" : "";
+                    $classe_select = ($erreur_type == "seance" || $erreur_type == "existe_deja" || $erreur_type == "plus_de_place" || $erreur_type == "seance_passée" || $erreur_type == "seance_ninexistante") ? "class='erreur-champ'" : "";
                     echo "<select name='seance' size='1' $classe_select required>";
                     while ($row = mysqli_fetch_assoc($resultat)) {
 
@@ -156,6 +179,9 @@ if (!$erreur) {
                     echo "</select>";
                     if ($erreur_type=="seance"){echo"<span class='texte-erreur'>Veuillez selectioner une séance</span>";};
                     if ($erreur_type == "existe_deja"){echo "<span class='texte-erreur'>Cet élève est déjà inscrit à cette séance</span>";}
+                    if ($erreur_type == "plus_de_place"){echo "<span class='texte-erreur'>La séance n'as plus de place</span>";}
+                    if ($erreur_type == "seance_passée"){echo "<span class='texte-erreur'>La séance est déjà passée</span>";}
+                    if ($erreur_type == "seance_ninexistante"){echo "<span class='texte-erreur'>La séance n'existe pas</span>";}
                     echo "</div>";
                 }
 

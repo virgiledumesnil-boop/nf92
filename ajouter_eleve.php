@@ -11,34 +11,32 @@ $date = date('Y-m-d');
 
 $erreur = false;
 $erreur_type = false;
+$age = null;
 
-if(!$erreur){
-    $age = date_diff(date_create($date_naissance),date_create($date));
-}
-
-if (empty($nom) || empty($prenom) || empty($date_naissance) || ($age->y < 15) || ($age->y > 100) || ($date_naissance > $date) || (strlen($date_naissance) !== 10)) {
-$erreur = true;
-    if (empty($nom)){
-        $erreur_type="nom";
+if (empty($nom)) {
+    $erreur = true;
+    $erreur_type = "nom";
+} elseif (empty($prenom)) {
+    $erreur = true;
+    $erreur_type = "prenom";
+} elseif (empty($date_naissance)) {
+    $erreur = true;
+    $erreur_type = "date";
+} elseif (strlen($date_naissance) !== 10 || date_create($date_naissance) === false) {
+    $erreur = true;
+    $erreur_type = "futur2";
+} elseif ($date_naissance > $date) {
+    $erreur = true;
+    $erreur_type = "futur";
+} else {
+    $age = date_diff(date_create($date_naissance), date_create($date));
+    if ($age->y < 15) {
+        $erreur = true;
+        $erreur_type = "jeune";
+    } elseif ($age->y > 100) {
+        $erreur = true;
+        $erreur_type = "vieux";
     }
-    elseif (empty($prenom)){
-        $erreur_type="prenom";
-    }
-    elseif (empty($date_naissance)){
-        $erreur_type="date";
-    }
-    elseif(strlen($date_naissance) !== 10){
-        $erreur_type="futur2";
-    }
-    elseif ($date_naissance > $date) {
-        $erreur_type="futur";
-    }
-    elseif ($age->y < 15){
-        $erreur_type="jeune";
-    }
-    elseif ($age->y > 100){
-        $erreur_type="vieux";
-    }   
 }
 
 $homonyme=false;
@@ -63,8 +61,9 @@ if (!$erreur && !$homonyme) {
         
     $nom_sec = mysqli_real_escape_string($connect, $nom);
     $prenom_sec = mysqli_real_escape_string($connect, $prenom);
+    $date_de_naissance_sec = mysqli_real_escape_string($connect, $date_naissance);
     
-    $query = "INSERT INTO eleves (ideleve, nom, prenom, dateNaiss, dateInscription) VALUES (NULL, '$nom_sec', '$prenom_sec', '$date_naissance', '$date')";
+    $query = "INSERT INTO eleves (ideleve, nom, prenom, dateNaiss, dateInscription) VALUES (NULL, '$nom_sec', '$prenom_sec', '$date_de_naissance_sec', '$date')";
     if (mysqli_query($connect, $query)) {
         $insertion_reussie = true;
     }
@@ -102,7 +101,7 @@ if (!$erreur && !$homonyme) {
 
                     <div class="form-group">
                         <label for="date_naissance">Date de naissance :</label>
-                        <input class="<?php if($erreur_type=="date" || $erreur_type=="jeune" || $erreur_type=="vieux" || $erreur_type=="futur" || $erreur_type=="futur2"){echo"erreur-champ";} ?>"type="date" id="date_naissance" name="date_naissance" value="<?php echo $date_naissance; ?>" required>
+                        <input class="<?php if($erreur_type=="date" || $erreur_type=="jeune" || $erreur_type=="vieux" || $erreur_type=="futur" || $erreur_type=="futur2"){echo"erreur-champ";} ?>"type="date" id="date_naissance" name="date_naissance" value="<?php echo htmlspecialchars($date_naissance); ?>" required>
                         <?php if($erreur_type=="date"){echo"<span class='texte-erreur'>Veuillez saisir une date</span>";} ?>
                         <?php if($erreur_type=="jeune"){echo"<span class='texte-erreur'>Il faut avoir plus de 15 ans pour s'inscrire</span>";} ?>
                         <?php if($erreur_type=="vieux"){echo"<span class='texte-erreur'>Il faut être âgé de moins de 100ans</span>";} ?>
@@ -127,7 +126,7 @@ if (!$erreur && !$homonyme) {
             <div class="resultat-carte">
                 <p><strong>Nom :</strong> <?php echo htmlspecialchars($nom); ?></p>
                 <p><strong>Prénom :</strong> <?php echo htmlspecialchars($prenom); ?></p>
-                <p><strong>Né le :</strong> <?php echo $date_naissance; ?></p>
+                <p><strong>Né le :</strong> <?php echo htmlspecialchars($date_naissance); ?></p>
                 <p><strong>Âge :</strong> <?php echo $age->y; ?> ans</p>
                 <p><strong>Inscrit le :</strong> <?php echo $date; ?></p>
                 <hr style="border: 0; border-top: 1px solid #e1e4e8; margin: 15px 0;">

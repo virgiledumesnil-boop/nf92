@@ -19,7 +19,7 @@ if (!$erreur) {
    require 'connexion.php';
         
     $nom_sec = mysqli_real_escape_string($connect, $nom);
-    $description_sec = mysqli_real_escape_strings($connect, $description);
+    $description_sec = mysqli_real_escape_string($connect, $description);
     
     $query = "SELECT * FROM themes WHERE `nom`= '" . $nom_sec ."'";
     $result = mysqli_query($connect, $query);

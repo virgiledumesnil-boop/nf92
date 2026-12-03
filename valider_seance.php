@@ -1,4 +1,5 @@
 <?php
+date_default_timezone_set('Europe/Paris');
 
 $idseance = isset($_POST['seance']) ? intval($_POST['seance']) : '';
 
@@ -29,6 +30,24 @@ if(!$erreur){
         }
     }
 }
+
+if(!$erreur){
+    require 'connexion.php';
+    $query_seance = "SELECT * FROM seances WHERE `idseance`=" . $idseance . "";
+    $result_seance = mysqli_query($connect,$query_seance);
+    if (!$result_seance) {
+        die("Query failed: $query_seance" . mysqli_error($connect));
+    } 
+    else {
+        $seance = mysqli_fetch_assoc($result_seance);
+        $date_seance = $seance['DateSeance'];
+        if($date_seance > date('Y-m-d')){
+            $erreur = TRUE;
+            $erreur_type = "seance_futur";
+        }
+    }
+}
+
 ?>
 
 <!DOCTYPE html>
@@ -68,7 +87,7 @@ if(!$erreur){
                         $EffMax = $row['EffMax'];
                         $date_seance = $row['DateSeance'];
 
-                            if (date_diff(date_create($date_seance),date_create($date))>=0) {
+                        if ($date_seance <= $date) {
 
                             $requete_theme = "SELECT `nom` FROM themes WHERE `idtheme` = '" . $row['Idtheme'] . "'";
                             $resultat_theme = mysqli_query($connect,$requete_theme);
@@ -86,6 +105,8 @@ if(!$erreur){
                     echo "</select>";
                     if($erreur_type=="pas d'eleves"){echo "<span class='texte-erreur'>Aucuns élèves n'est inscrits à cette séance</span>";};
                     if($erreur_type=="seance"){echo "<span class='texte-erreur'>Veuillez saisir une séance</span>";};
+                    if($erreur_type=="seance_futur"){echo "<span class='texte-erreur'>La séance n'est pas encore passée</span>";}
+
                     echo "</div>";
                 }
                 mysqli_close($connect);
@@ -100,8 +121,7 @@ if(!$erreur){
         <?php elseif ($notes): ?>
             <h1>Noter les élèves</h1>
             <div class="form-container">
-            <form action="noter_eleves.php" method="post">
-                <div class="form-group">
+                <form action="noter_eleves.php" method="post">
 
                 <?php
                 require 'connexion.php';
@@ -141,8 +161,8 @@ if(!$erreur){
                     <input type="submit" value="Enregistrer">
                     <input type="reset" value="Réinitialiser">
                 </div>
-            </form>
-        </div>
+                </form>
+            </div>
         <?php else: ?>
             <h1>Erreur technique</h1>
             <div class="resultat-carte" style="border-left-color: #E63946;">
