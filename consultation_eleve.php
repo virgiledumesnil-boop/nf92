@@ -16,6 +16,7 @@
 
                 <?php
 
+                // Chargement de la liste des élèves présents en base
                 require 'connexion.php';
 
                 $requete = "SELECT `ideleve`,`nom`,`prenom`,`dateNaiss` FROM eleves WHERE 1";

@@ -1,4 +1,5 @@
 <?php
+// On vérifie d'abord qu'il existe au moins un thème actif avant d'afficher le formulaire
 $erreur = false;
 require 'connexion.php';
     $requete = "SELECT * FROM themes WHERE supprime = 0";
@@ -45,6 +46,7 @@ require 'connexion.php';
 
                     require 'connexion.php';
 
+                    // Liste déroulante avec uniquement les thèmes actifs (supprime = 0)
                     $requete = "SELECT `idtheme`,`nom`,`supprime` FROM themes WHERE 1";
                     $resultat = mysqli_query($connect,$requete);
                     if (!$resultat) {
@@ -62,6 +64,7 @@ require 'connexion.php';
                     }
                     mysqli_close($connect);
                     
+                    // On empêche de sélectionner une date antérieure à aujourd'hui
                     date_default_timezone_set('Europe/Paris');
                     echo "</div>";
                     echo "<div class='form-group'>";

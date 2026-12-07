@@ -1,5 +1,5 @@
 <?php
-
+// On récupère et découpe la clé composite "idseance-ideleve" envoyée par le formulaire
 $inscriptions_post = isset($_POST['inscriptions']) ? $_POST['inscriptions'] : '';
 $identifiants = explode('-', $inscriptions_post);
 $idseance_form = isset($identifiants[0]) ? intval($identifiants[0]) : '';
@@ -21,12 +21,15 @@ $erreur = true;
     }
 }
 
+// Vérification que l'élève est bien inscrit à cette séance
 if (!$erreur) {
     require 'connexion.php';
         
     $query = "SELECT * FROM inscription WHERE `idseance`= $idseance_form AND `ideleve`=$ideleve_form";
     $result = mysqli_query($connect, $query);
-    if ($result) {
+    if (!$result) {
+        die("Query failed: $query " . mysqli_error($connect));
+    } else {
         $num_row = mysqli_num_rows($result);
         if($num_row == 0) {
             $erreur = true;
@@ -36,11 +39,14 @@ if (!$erreur) {
     mysqli_close($connect);
 }
 
+// On empêche de désinscrire un élève d'une séance déjà passée
 if (!$erreur) {
     require 'connexion.php';
     $query = "SELECT * FROM seances WHERE `idseance`= $idseance_form";
     $result = mysqli_query($connect, $query);
-    if ($result) {
+    if (!$result) {
+        die("Query failed: $query " . mysqli_error($connect));
+    } else {
         $date_seance = mysqli_fetch_assoc($result)['DateSeance'];
         if($date_seance < date('Y-m-d')) {
             $erreur = true;
@@ -50,6 +56,7 @@ if (!$erreur) {
     mysqli_close($connect);
 }
 
+// Suppression de la ligne dans la table inscription
 if (!$erreur) {
     require 'connexion.php';
     $query = "DELETE FROM inscription WHERE `idseance`= $idseance_form AND `ideleve`=$ideleve_form";
@@ -83,6 +90,7 @@ if (!$erreur) {
                 $date = date('Y-m-d');
                 require 'connexion.php';
 
+                // On réaffiche les inscriptions futures disponibles en gardant la sélection
                 $query_inscription = "SELECT * FROM inscription WHERE 1";
                 $result_incription = mysqli_query($connect,$query_inscription);
                 if(!$result_incription) {
@@ -155,9 +163,13 @@ if (!$erreur) {
 
 
                 <?php 
+                    // On va chercher les infos de l'élève, de la séance et du thème pour le récapitulatif
                     require 'connexion.php';
                     $query_eleve = "SELECT * FROM eleves WHERE ideleve=$ideleve_form";
                     $result_eleve = mysqli_query($connect,$query_eleve);
+                    if (!$result_eleve) {
+                        die("Query failed: $query_eleve " . mysqli_error($connect));
+                    }
                     $eleve=mysqli_fetch_assoc($result_eleve);
                     $nom_eleve = $eleve['nom'];
                     $prenom_eleve = $eleve['prenom'];
@@ -165,12 +177,18 @@ if (!$erreur) {
                     
                     $query_seance = "SELECT * FROM seances WHERE idseance=$idseance_form";
                     $result_seance = mysqli_query($connect,$query_seance);
+                    if (!$result_seance) {
+                        die("Query failed: $query_seance " . mysqli_error($connect));
+                    }
                     $seance = mysqli_fetch_assoc($result_seance);
                     $date_seance = $seance['DateSeance'];
                     $idtheme = $seance['Idtheme'];
 
                     $query_theme = "SELECT * FROM themes WHERE idtheme=$idtheme";
                     $result_theme = mysqli_query($connect,$query_theme);
+                    if (!$result_theme) {
+                        die("Query failed: $query_theme " . mysqli_error($connect));
+                    }
                     $theme = mysqli_fetch_assoc($result_theme);
                     $nom_theme = $theme['nom'];
                     mysqli_close($connect);

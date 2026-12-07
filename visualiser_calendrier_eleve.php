@@ -1,4 +1,5 @@
 <?php
+// Récupération de l'élève choisi
 $ideleve = isset($_POST['theme']) ? intval($_POST['theme']) : '';
 date_default_timezone_set('Europe/Paris');
 $date_ajd = date('Y-m-d');
@@ -11,11 +12,14 @@ if (empty($ideleve)) {
     $erreur_type = "ideleve";
 }
 
+// On récupère les infos de l'élève et on vérifie qu'il existe bien
 if (!$erreur) {
     require 'connexion.php';        
     $query = "SELECT * FROM eleves WHERE ideleve='$ideleve'";
     $result = mysqli_query($connect, $query);
-    if ($result) {
+    if (!$result) {
+        die("Query failed: $query " . mysqli_error($connect));
+    } else {
         if (mysqli_num_rows($result)<1){
             $erreur = true;
             $erreur_type = "inexistant";
@@ -95,29 +99,37 @@ if (!$erreur) {
                 <p><strong>Âge :</strong> <?php echo htmlspecialchars($age->y); ?></p>
                 <p><strong>Date d'Inscription :</strong> <?php echo htmlspecialchars($date_ins); ?></p>
                 <?php
+                // On prépare le tableau des séances futures au format attendu par FullCalendar
                 $calendrier = [];
 
                 require 'connexion.php';                    
                 $query_inscr = "SELECT * FROM inscription WHERE ideleve='$ideleve'";
                 $res_inscr = mysqli_query($connect, $query_inscr);
                 
-                if ($res_inscr) {
+                if (!$res_inscr) {
+                    die("Query failed: $query_inscr " . mysqli_error($connect));
+                } else {
                     while ($row = mysqli_fetch_assoc($res_inscr)) {
                         
                         $query_seance = "SELECT * FROM seances WHERE idseance='" . $row['idseance'] . "'";
                         $res_seance = mysqli_query($connect, $query_seance);
                         
-                        if ($res_seance) {
+                        if (!$res_seance) {
+                            die("Query failed: $query_seance " . mysqli_error($connect));
+                        } else {
                             $seance_info = mysqli_fetch_assoc($res_seance);
                             $date_seance = $seance_info['DateSeance'];
                             $idtheme = $seance_info['Idtheme'];
                             
+                            // On garde uniquement les séances à venir
                             if ($date_seance >= $date_ajd) {
                                 
                                 $query_theme = "SELECT * FROM themes WHERE idtheme='$idtheme'";
                                 $res_theme = mysqli_query($connect, $query_theme);
                                 
-                                if ($res_theme) {
+                                if (!$res_theme) {
+                                    die("Query failed: $query_theme " . mysqli_error($connect));
+                                } else {
                                     $theme_info = mysqli_fetch_assoc($res_theme);
                                     $calendrier[] = [
                                         'title' => $theme_info['nom'],
@@ -136,6 +148,7 @@ if (!$erreur) {
                 <?php else: ?>
                 <div id="calendrier-eleve" style="margin-top: 20px;"></div>
                 <script>
+                // Initialisation de FullCalendar en français avec les séances transmises depuis PHP
                 document.addEventListener('DOMContentLoaded', function() {
                     const zoneCalendrier = document.getElementById('calendrier-eleve');
                     const mesSeances = <?php echo json_encode($calendrier, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;

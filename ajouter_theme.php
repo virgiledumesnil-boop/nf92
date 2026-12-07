@@ -1,4 +1,5 @@
 <?php
+// Récupération du nom et du descriptif saisis
 $nom = isset($_POST['nom']) ? $_POST['nom'] : '';
 $description = isset($_POST['description']) ? $_POST['description'] : '';
 
@@ -15,6 +16,7 @@ $erreur = true;
     }    
 }
 
+// On vérifie si ce thème existe déjà : actif -> erreur, supprimé -> on le réactive
 if (!$erreur) {
    require 'connexion.php';
         
@@ -23,7 +25,9 @@ if (!$erreur) {
     
     $query = "SELECT * FROM themes WHERE `nom`= '" . $nom_sec ."'";
     $result = mysqli_query($connect, $query);
-    if ($result) {
+    if (!$result) {
+        die("Query failed: $query " . mysqli_error($connect));
+    } else {
         $num_row = mysqli_num_rows($result);
         if($num_row == 1) {
             $row = mysqli_fetch_assoc($result);
@@ -32,6 +36,7 @@ if (!$erreur) {
                 $erreur_type = "existe_deja";
             }
             else{
+                // Le thème avait été supprimé logiquement, on le repasse à 0 en mettant à jour son descriptif
                 $query = "UPDATE themes SET `supprime`= 0, `descriptif`='$description_sec' WHERE nom = '$nom_sec'";
                 if (mysqli_query($connect, $query)) {
                     $insertion_reussie = true;
@@ -47,6 +52,7 @@ if (!$erreur) {
     mysqli_close($connect);
 }
 
+// S'il n'existait pas du tout, on crée un nouveau thème actif (supprime = 0)
 if (!$erreur && !$insertion_reussie) {
     require 'connexion.php';
         

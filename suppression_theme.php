@@ -1,4 +1,5 @@
 <?php
+// On vérifie qu'il reste au moins un thème actif à supprimer
 $erreur = false;
 require 'connexion.php';
     $requete = "SELECT * FROM themes WHERE supprime = 0";
@@ -41,6 +42,7 @@ require 'connexion.php';
 
             <div class="form-container">
 
+                <!-- Petite fenêtre de confirmation JS avant d'envoyer la suppression -->
                 <form action="supprimer_theme.php" method="post" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce thème ? (vous pourrez le réactiver plus tard)');">
 
                     <div class="form-group">

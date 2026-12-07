@@ -1,4 +1,5 @@
 <?php
+// Récupération de la séance choisie pour passer à la saisie des fautes
 date_default_timezone_set('Europe/Paris');
 
 $idseance_form = isset($_POST['seance']) ? intval($_POST['seance']) : '';
@@ -12,6 +13,7 @@ $erreur = true;
 $erreur_type="seance";
 }
 
+// On vérifie qu'il y a au moins un élève inscrit à cette séance
 if(!$erreur){
     require 'connexion.php';
     $query_inscription = "SELECT * FROM inscription WHERE `idseance`=" . $idseance_form . "";
@@ -32,6 +34,7 @@ if(!$erreur){
     mysqli_close($connect);
 }
 
+// Contrôle côté serveur : impossible de noter une séance qui n'a pas encore eu lieu
 if(!$erreur){
     require 'connexion.php';
     $query_seance = "SELECT * FROM seances WHERE `idseance`=" . $idseance_form . "";
@@ -128,6 +131,7 @@ if(!$erreur){
                 <?php
                 require 'connexion.php';
 
+                // Génération d'un champ de saisie par élève inscrit (pré-rempli si déjà noté)
                 $query_inscription = "SELECT * FROM inscription WHERE idseance = $idseance_form";
                 $result_inscription = mysqli_query($connect, $query_inscription);
 

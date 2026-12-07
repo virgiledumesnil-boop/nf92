@@ -1,4 +1,5 @@
 <?php
+// On vérifie s'il existe au moins une séance passée (ou du jour) à noter
 $erreur = false;
 date_default_timezone_set('Europe/Paris');
 $date = date('Y-m-d');
@@ -48,6 +49,7 @@ require 'connexion.php';
 
                 require 'connexion.php';
 
+                // Liste déroulante des séances dont la date est passée ou égale à aujourd'hui
                 $query = "SELECT `idseance`,`DateSeance`,`EffMax`,`Idtheme` FROM seances WHERE 1";
                 $resultat = mysqli_query($connect,$query);
                 if (!$resultat) {

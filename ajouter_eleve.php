@@ -1,10 +1,10 @@
 <?php
+// Récupération des données du formulaire
 $nom = isset($_POST['nom']) ? $_POST['nom'] : '';
 $prenom = isset($_POST['prenom']) ? $_POST['prenom'] : '';
 $date_naissance = isset($_POST['date_naissance']) ? $_POST['date_naissance'] : '';
 $confirme = isset($_POST['confirme']) ? $_POST['confirme'] : '';
 if($confirme=="False"){$confirme=False;}elseif($confirme=="True"){$confirme=True;};
-
 
 date_default_timezone_set('Europe/Paris');
 $date = date('Y-m-d');
@@ -13,6 +13,7 @@ $erreur = false;
 $erreur_type = false;
 $age = null;
 
+// Vérification des champs saisis et de l'âge minimum (15 ans)
 if (empty($nom)) {
     $erreur = true;
     $erreur_type = "nom";
@@ -36,6 +37,7 @@ if (empty($nom)) {
     }
 }
 
+// On regarde si un élève avec le même nom et prénom existe déjà (sauf si déjà confirmé)
 $homonyme=false;
 if (!$erreur && !$confirme) {
     require 'connexion.php';
@@ -44,15 +46,19 @@ if (!$erreur && !$confirme) {
     
     $query = "SELECT * FROM eleves WHERE nom='$nom_sec' AND prenom='$prenom_sec'";
     $result = mysqli_query($connect, $query);
-    if ($result) {
-        if (mysqli_num_rows($result)>0)
-        $homonyme = True;
+    if (!$result) {
+        die("Query failed: $query " . mysqli_error($connect));
+    } else {
+        if (mysqli_num_rows($result)>0) {
+            $homonyme = True;
+        }
     }
     mysqli_close($connect);
 }
 
 $insertion_reussie = false;
 
+// Insertion en base uniquement s'il n'y a ni erreur ni homonyme non confirmé
 if (!$erreur && !$homonyme) {
     require 'connexion.php';
         
@@ -104,6 +110,7 @@ if (!$erreur && !$homonyme) {
                         <?php if($erreur_type=="futur"){echo"<span class='texte-erreur'>Veuillez saisir une date anterieure a aujourd'hui</span>";} ?>
                         <?php if($erreur_type=="futur2"){echo"<span class='texte-erreur'>Veuillez saisir une date à 8 chiffres</span>";} ?>
                     </div>
+                    <!-- Si c'est un homonyme, on passe confirme à True pour valider au prochain envoi -->
                     <?php if($erreur){echo "<input type='hidden' name='confirme' value='False'>";} ?>
                     <?php if($homonyme){echo "<input type='hidden' name='confirme' value='True'>";} ?>
 

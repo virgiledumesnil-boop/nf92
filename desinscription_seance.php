@@ -1,4 +1,5 @@
 <?php
+// On vérifie s'il existe au moins une inscription à une séance future
 $erreur = false;
 $inscriptions_futur=[];
 date_default_timezone_set('Europe/Paris');
@@ -59,6 +60,7 @@ require 'connexion.php';
                 <?php
                 require 'connexion.php';
 
+                // On liste chaque inscription en allant chercher la séance, le thème et l'élève associés
                 $query_inscription = "SELECT * FROM inscription WHERE 1";
                 $result_incription = mysqli_query($connect,$query_inscription);
                 if(!$result_incription) {
@@ -103,6 +105,7 @@ require 'connexion.php';
                             $prenom_eleve = $eleve['prenom'];
                             $date_naissance = $eleve['dateNaiss'];
                         }
+                        // On propose seulement les séances qui n'ont pas encore eu lieu (clé composite transmise sous forme idseance-ideleve)
                         if($date_seance >= $date){
                             echo "<option value ='$idseance-$ideleve'>" . htmlspecialchars($prenom_eleve) . " " . htmlspecialchars($nom_eleve) . " né(e) le " . htmlspecialchars($date_naissance) . " inscrit à la séance du " . htmlspecialchars($date_seance) . " sur le thème '" . htmlspecialchars($nom_theme) . "'</option>";
                         }

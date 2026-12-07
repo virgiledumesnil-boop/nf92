@@ -1,4 +1,5 @@
 <?php
+// Vérifications préalables : au moins un élève, au moins une séance, et au moins une séance future avec de la place
 $erreur = false;
 require 'connexion.php';
 $requete = "SELECT * FROM eleves WHERE 1";
@@ -31,6 +32,7 @@ if(!$erreur){
     }
 }
 
+// On regarde s'il reste au moins une séance à venir qui n'est pas complète
 if(!$erreur){
     $seances_libres = [];
     $requete = "SELECT * FROM seances WHERE DateSeance >= '$date'";
@@ -45,6 +47,9 @@ if(!$erreur){
 
             $query_seance = "SELECT * FROM inscription WHERE idseance=$idseance";
             $result_seance = mysqli_query($connect,$query_seance);
+            if (!$result_seance) {
+                die("Query failed: $query_seance " . mysqli_error($connect));
+            }
             $nb_inscrit = mysqli_num_rows($result_seance);
             if($nb_inscrit < $EffMax){
                 $seances_libres[] = $row;
@@ -89,6 +94,7 @@ mysqli_close($connect);
 
                     require 'connexion.php';
 
+                    // Liste déroulante de tous les élèves
                     $requete = "SELECT `ideleve`,`nom`,`prenom`,`dateNaiss`,`dateInscription` FROM eleves WHERE 1";
                     $resultat = mysqli_query($connect,$requete);
                     if (!$resultat) {
@@ -106,6 +112,7 @@ mysqli_close($connect);
                                 <div class='form-group'>";
                     }
 
+                    // Liste déroulante des séances futures ayant encore des places disponibles
                     $query = "SELECT `idseance`,`DateSeance`,`EffMax`,`Idtheme` FROM seances WHERE 1";
                     $resultat = mysqli_query($connect,$query);
                     if (!$resultat) {

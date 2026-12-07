@@ -1,4 +1,5 @@
 <?php
+// Récupération des champs envoyés par le formulaire
 $idtheme = isset($_POST['theme']) ? intval($_POST['theme']) : 0;
 $date = isset($_POST['date']) ? $_POST['date'] : '';
 $EffMax = isset($_POST['EffMax']) ? $_POST['EffMax'] : '';
@@ -8,6 +9,7 @@ $date_ajd = date('Y-m-d');
 $erreur = false;
 $insertion_reussie = false;
 
+// Contrôles de base sur les champs (présence, date pas dans le passé, effectif >= 1)
 if (empty($idtheme) || empty($date) || empty($EffMax) || ($date_ajd>$date) || (strlen($date) !== 10) || intval($EffMax) < 1) {
 $erreur = true;
     if (empty($idtheme)){
@@ -30,26 +32,32 @@ $erreur = true;
     }
 }
 
+// On évite d'avoir deux séances sur le même thème le même jour
 if (!$erreur) {
     require 'connexion.php';
     $date_sec = mysqli_real_escape_string($connect, $date);
     $query = "SELECT * FROM seances WHERE `DateSeance`='$date_sec' AND `Idtheme`='$idtheme'";
     $result = mysqli_query($connect, $query);
-    if ($result) {
+    if (!$result) {
+        die("Query failed: $query " . mysqli_error($connect));
+    } else {
         if (mysqli_num_rows($result)>0){
-        $erreur = true;
-        $erreur_type = "existe_deja";
+            $erreur = true;
+            $erreur_type = "existe_deja";
         }
     }
     mysqli_close($connect);
 }
 
+// Vérification côté serveur que le thème existe bien et n'est pas supprimé
 if (!$erreur) {
     require 'connexion.php';
     $idtheme_sec = mysqli_real_escape_string($connect, $idtheme);
     $query = "SELECT * FROM themes WHERE `Idtheme`='$idtheme_sec'";
     $result = mysqli_query($connect, $query);
-    if ($result) {
+    if (!$result) {
+        die("Query failed: $query " . mysqli_error($connect));
+    } else {
         if (mysqli_num_rows($result)==0){
             $erreur = true;
             $erreur_type = "theme_inexistant";
@@ -62,6 +70,7 @@ if (!$erreur) {
     mysqli_close($connect);
 }
 
+// Tout est bon, on insère la nouvelle séance en BDD
 if (!$erreur) {
     require 'connexion.php'; 
     $EffMax_sec = mysqli_real_escape_string($connect, $EffMax);
@@ -101,6 +110,7 @@ if (!$erreur) {
 
                 require 'connexion.php';
 
+                // On recharge le formulaire avec les anciennes valeurs pour éviter de tout retaper
                 $requete = "SELECT `idtheme`,`nom`,`supprime` FROM themes WHERE 1";
                 $resultat = mysqli_query($connect,$requete);
                 if (!$resultat) {
@@ -155,9 +165,13 @@ if (!$erreur) {
             <h1>Opération réussie</h1>
             <div class="resultat-carte">
                 <?php 
+                    // On récupère le nom du thème pour l'afficher dans le récapitulatif
                     require 'connexion.php';
                     $requete = "SELECT `nom` FROM themes WHERE idtheme='$idtheme'";
                     $resultat = mysqli_query($connect,$requete);
+                    if (!$resultat) {
+                        die("Query failed: $requete " . mysqli_error($connect));
+                    }
                     $theme = mysqli_fetch_assoc($resultat)['nom'];
                     mysqli_close($connect);
 

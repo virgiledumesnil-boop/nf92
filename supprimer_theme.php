@@ -1,4 +1,5 @@
 <?php
+// Récupération de l'id du thème à désactiver
 $idtheme_form = isset($_POST['idtheme']) ? intval($_POST['idtheme']) : '';
 
 $erreur = false;
@@ -10,11 +11,14 @@ if (empty($idtheme_form)) {
     $erreur_type= "idtheme"; 
 }
 
+// Vérification que le thème existe bien dans la table
 if (!$erreur) {
     require 'connexion.php';
     $query_theme = "SELECT * FROM themes WHERE `idtheme`=$idtheme_form";
     $result = mysqli_query($connect, $query_theme);
-    if ($result) {
+    if (!$result) {
+        die("Query failed: $query_theme " . mysqli_error($connect));
+    } else {
         if (mysqli_num_rows($result)==0){
             $erreur = true;
             $erreur_type = "existe_pas";
@@ -23,10 +27,14 @@ if (!$erreur) {
     mysqli_close($connect);
 }
 
+// Suppression logique (supprime = 1) pour ne pas casser les anciennes séances liées à ce thème
 if (!$erreur) {
     require 'connexion.php';
     $query_theme = "SELECT * FROM themes WHERE `idtheme`=$idtheme_form";
     $result = mysqli_query($connect, $query_theme);
+    if (!$result) {
+        die("Query failed: $query_theme " . mysqli_error($connect));
+    }
     $theme = mysqli_fetch_assoc($result);
     $nom_theme = $theme['nom'];
     $description = $theme['descriptif'];

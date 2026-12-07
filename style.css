@@ -1,17 +1,19 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Montserrat:wght@600;700&display=swap');
+
+/* ----------Classique---------- */
 :root {
-    --primaire: #0249E1; /* Rouge auto-école dynamique */
-    --fond-page: #F5F6F8; /* Gris très clair (ton actuel) */
+    --primaire: #0249E1; /* Bleu */
+    --fond-page: #F5F6F8; /* Gris très clair */
     --fond-carte: #FFFFFF; /* Blanc pur pour les formulaires */
-    --texte-principal: #2B2D42; /* Bleu nuit presque noir, plus doux que #000 */
+    --texte-principal: #2B2D42; /* Bleu nuit */
     --texte-secondaire: #8D99AE; /* Gris bleuté pour les labels et bordures */
     --bordure-focus: #457B9D; /* Bleu moyen pour le focus des champs */
-    --supprime: #E63946;
+    --supprime: #E63946; /* Rouge vif pour les actions de suppression */
 }  
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-
 }
 
 body {
@@ -25,25 +27,25 @@ h1{
     margin: 20px 0;
     font-size: clamp(1.1rem, 2.5vw, 1.8rem);
     color: #1a1a1f;
-    font-family: 'montserrat', sans-serif;
+    font-family: 'Montserrat', sans-serif;
 }
 h2{
     text-align: center;
     margin: 20px 0;
     font-size: clamp(1.1rem, 2.5vw, 1.8rem);
-    font-family: 'montserrat', sans-serif;
+    font-family: 'Montserrat', sans-serif;
 }
  /* ----------Menu---------- */
 .menu{
     background: #DFE1E6;
     padding: 20px 0;
-    height: 100vh;
+    min-height: 100vh;
 }
 .menu_title {
     text-align: center;
     border-radius: 4px;
     background: var(--primaire);
-    font-family: 'montserrat', sans-serif;
+    font-family: 'Montserrat', sans-serif;
     max-width: 600px;
     width: 95%;
     margin: 0 auto 24px auto;
@@ -55,13 +57,12 @@ h2{
     text-transform: uppercase;
     letter-spacing: 0.3px;
     margin: 10px 0 6px 14px;
-    font-family: 'montserrat', sans-serif;
+    font-family: 'Montserrat', sans-serif;
     padding: 4px 0px;
     color: #8B929A;
 }
 
 .menu-link{
-    position: relative;
     display: block;
     width: 90%;
     max-width: 300px;
@@ -82,12 +83,13 @@ h2{
 .menu-link:hover {
     transform: translateY(-3px);
     filter: brightness(1.03);
+    transition: transform 0.2s ease, filter 0.2s ease;
 }
 .menu-link:active {
     transform: translateY(0) scale(0.98);
 }
 .menu-link:focus-visible {
-    outline: 3px solid rgba(255, 75, 75, 0.5);
+    outline: 3px solid var(--primaire);
     outline-offset: 3px;
 }
 .menu-link.active {
@@ -95,33 +97,32 @@ h2{
     border-left: 4px solid var(--primaire);
     color: var(--primaire);
 }
-
-.voiture {
+/* ----------Acueil---------- */
+.voiture{
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 70vh;
+    height: 90vh;
+    max-width: 100%;
 }
-
+ /* ----------Formulaires---------- */
 /* --- Formulaire : Conteneur --- */
 .form-container {
     max-width: 500px;
     margin: 20px auto;
-    padding: 30px; /* Espace généreux à l'intérieur */
+    padding: 30px;
     background: var(--fond-carte);
     border: 1px solid #e1e4e8;
     border-radius: 12px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); /* Ombre douce */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
 }
-
 /* --- Formulaire : Groupes --- */
 .form-group {
     display: flex;
-    flex-direction: column; /* Label au-dessus du champ */
-    gap: 6px; /* Espace entre label et input */
-    margin-bottom: 20px; /* Espace avant le prochain champ */
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 20px;
 }
-
 .form-group label {
     font-size: 0.9rem;
     font-weight: 600;
@@ -132,7 +133,6 @@ h2{
 input[type="text"],
 input[type="date"],
 input[type="number"],
-input[type="checkbox"],
 textarea,
 select {
     width: 100%;
@@ -150,7 +150,6 @@ select {
 input[type="text"]:focus,
 input[type="date"]:focus,
 input[type="number"]:focus,
-input[type="checkbox"]:focus,
 textarea:focus,
 select:focus {
     outline: none;
@@ -171,7 +170,7 @@ input[type="submit"],
 input[type="reset"],
 .valider,
 .continuer {
-    /* Centrage parfait du texte (même sur 2 lignes) */
+    /* Centrage du texte */
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -235,11 +234,11 @@ input.erreur-champ, select.erreur-champ, textarea.erreur-champ {
 .texte-erreur {
     color: #E63946;
     font-size: 0.8rem;
-    margin-top: -4px; /* Remonte le texte près de l'input */
+    margin-top: -4px;
     font-weight: 600;
 }
 
-/* Pour réutiliser le joli style du formulaire sur ta page de résultat final */
+/* Pour réutiliser le style du formulaire sur la page de résultat final */
 .resultat-carte {
     max-width: 500px;
     margin: 20px auto;

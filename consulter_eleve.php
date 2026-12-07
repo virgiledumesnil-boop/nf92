@@ -1,4 +1,5 @@
 <?php
+// Récupération de l'identifiant de l'élève choisi
 $ideleve = isset($_POST['theme']) ? intval($_POST['theme']) : '';
 date_default_timezone_set('Europe/Paris');
 $date_ajd = date('Y-m-d');
@@ -11,12 +12,15 @@ if (empty($ideleve)) {
     $erreur_type = "ideleve";
 }
 
+// Recherche des informations de l'élève en base
 if (!$erreur) {
     require 'connexion.php';
         
     $query = "SELECT * FROM eleves WHERE ideleve='$ideleve'";
     $result = mysqli_query($connect, $query);
-    if ($result) {
+    if (!$result) {
+        die("Query failed: $query " . mysqli_error($connect));
+    } else {
         if (mysqli_num_rows($result)<1){
             $erreur = true;
             $erreur_type = "inexistant";
@@ -91,6 +95,7 @@ if (!$erreur) {
             <h1>Consultation de l'élève</h1>
             <div class="resultat-carte">
                 <?php 
+                    // Calcul de l'âge à partir de la date de naissance
                     $age = date_diff(date_create($date_naiss),date_create($date_ajd));
                 ?>
                 <p><strong>Prénom :</strong> <?php echo htmlspecialchars($prenom); ?></p>

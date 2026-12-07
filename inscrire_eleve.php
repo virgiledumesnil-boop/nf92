@@ -1,5 +1,5 @@
 <?php
-
+// Récupération de la séance et de l'élève sélectionnés
 date_default_timezone_set('Europe/Paris');
 $date = date('Y-m-d');
 
@@ -21,13 +21,16 @@ $erreur = true;
     }     
 }
 
+// Vérification de la séance : elle doit exister, être dans le futur et avoir des places libres
 if (!$erreur) {
     require 'connexion.php';
 
     $query = "SELECT * FROM seances WHERE `idseance`= $idseance";
     $result = mysqli_query($connect, $query);
 
-    if(!$result || mysqli_num_rows($result) == 0){
+    if (!$result) {
+        die("Query failed: $query " . mysqli_error($connect));
+    } elseif (mysqli_num_rows($result) == 0) {
         $erreur = true;
         $erreur_type = "seance_inexistante";
     }
@@ -42,7 +45,9 @@ if (!$erreur) {
         else {
             $query_inscr = "SELECT * FROM inscription WHERE `idseance`= $idseance";
             $result_inscr = mysqli_query($connect, $query_inscr);
-            if ($result_inscr) {
+            if (!$result_inscr) {
+                die("Query failed: $query_inscr " . mysqli_error($connect));
+            } else {
                 $nb_inscrit = mysqli_num_rows($result_inscr);
                 if ($EffMax <= $nb_inscrit) {
                     $erreur = true;
@@ -55,11 +60,14 @@ if (!$erreur) {
     mysqli_close($connect);
 }
 
+// Vérification anti-doublon : un élève ne peut pas s'inscrire deux fois à la même séance
 if (!$erreur) {
     require 'connexion.php';        
     $query = "SELECT * FROM inscription WHERE `idseance`= '" . $idseance ."' AND `ideleve`='" . $ideleve . "'";
     $result = mysqli_query($connect, $query);
-    if ($result) {
+    if (!$result) {
+        die("Query failed: $query " . mysqli_error($connect));
+    } else {
         $num_row = mysqli_num_rows($result);
         if($num_row >= 1) {
             $erreur = true;
@@ -69,17 +77,21 @@ if (!$erreur) {
     mysqli_close($connect);
 }
 
+// Vérification que l'élève existe bien dans la table eleves
 if (!$erreur) {
     require 'connexion.php';        
     $query = "SELECT * FROM eleves WHERE `ideleve`='" . $ideleve . "'";
     $result = mysqli_query($connect, $query);
-    if (mysqli_num_rows($result) == 0) {
+    if (!$result) {
+        die("Query failed: $query " . mysqli_error($connect));
+    } elseif (mysqli_num_rows($result) == 0) {
         $erreur = true;
         $erreur_type = "eleve_inexistant";
     }
     mysqli_close($connect);
 }
 
+// Inscription en base (note à NULL car la séance n'a pas encore eu lieu)
 if (!$erreur) {
     require 'connexion.php';   
     $query = "INSERT INTO inscription (idseance, ideleve, note) VALUES ($idseance, $ideleve, NULL)";
@@ -112,6 +124,7 @@ if (!$erreur) {
 
                 require 'connexion.php';
 
+                // On réaffiche le formulaire avec le champ fautif en rouge
                 $requete = "SELECT `ideleve`,`nom`,`prenom`,`dateNaiss`,`dateInscription` FROM eleves WHERE 1";
                 $resultat = mysqli_query($connect,$requete);
                 if (!$resultat) {
@@ -199,15 +212,27 @@ if (!$erreur) {
 
 
                 <?php 
+                    // Récupération du thème, de la date et de l'élève pour afficher le récapitulatif
                     require 'connexion.php';
                     $query_theme = "SELECT `nom` FROM themes WHERE idtheme=(SELECT `idtheme` FROM seances WHERE `idseance`=$idseance)";
                     $result_theme = mysqli_query($connect,$query_theme);
+                    if (!$result_theme) {
+                        die("Query failed: $query_theme " . mysqli_error($connect));
+                    }
                     $theme = mysqli_fetch_assoc($result_theme)['nom'];
+
                     $query_date = "SELECT `DateSeance` FROM seances WHERE idseance=$idseance";
                     $result_date = mysqli_query($connect,$query_date);
+                    if (!$result_date) {
+                        die("Query failed: $query_date " . mysqli_error($connect));
+                    }
                     $date_seance= mysqli_fetch_assoc($result_date)['DateSeance'];
+
                     $query_eleve = "SELECT `nom`,`prenom`,`dateNaiss` FROM eleves WHERE ideleve=$ideleve";
                     $result_eleve = mysqli_query($connect,$query_eleve);
+                    if (!$result_eleve) {
+                        die("Query failed: $query_eleve " . mysqli_error($connect));
+                    }
                     $eleve = mysqli_fetch_assoc($result_eleve);
                     $nom = $eleve['nom'];
                     $prenom = $eleve['prenom'];

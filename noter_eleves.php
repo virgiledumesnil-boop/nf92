@@ -1,4 +1,5 @@
 <?php
+// Récupération de la séance et du tableau associatif notes[ideleve] => nb_fautes
 date_default_timezone_set('Europe/Paris');
 $date_actuelle = date('Y-m-d');
 
@@ -15,6 +16,7 @@ if ($idseance <= 0 || empty($notes)) {
     $erreur = true;
 }
 
+// Vérification que chaque nombre de fautes est bien un nombre entre 0 et 40
 if (!$erreur) {
     foreach ($notes as $ideleve => $note) {
         if ($note === '' || !is_numeric($note) || $note < 0 || $note > 40) {
@@ -24,6 +26,7 @@ if (!$erreur) {
     }
 }
 
+// On s'assure que la séance existe et qu'elle a déjà eu lieu avant d'enregistrer les notes
 if(!$erreur){
     require 'connexion.php';
     $query_seance = "SELECT * FROM seances WHERE `idseance`=" . $idseance . "";
@@ -48,6 +51,7 @@ if(!$erreur){
     mysqli_close($connect);
 }
 
+// Mise à jour des notes dans la table inscription (une requête UPDATE par élève)
 if (!$erreur) {
     require 'connexion.php';
 
@@ -88,7 +92,11 @@ if (!$erreur) {
                 require 'connexion.php';
                 foreach ($notes as $ideleve => $note_saisie) {
                     $ideleve_sec = intval($ideleve);
-                    $res = mysqli_query($connect, "SELECT prenom, nom FROM eleves WHERE ideleve = $ideleve_sec");
+                    $query_eleve = "SELECT prenom, nom FROM eleves WHERE ideleve = $ideleve_sec";
+                    $res = mysqli_query($connect, $query_eleve);
+                    if (!$res) {
+                        die("Query failed: $query_eleve " . mysqli_error($connect));
+                    }
                     $eleve = mysqli_fetch_assoc($res);
 
                     $a_une_erreur = in_array($ideleve_sec, $erreurs_eleves);
@@ -118,10 +126,15 @@ if (!$erreur) {
             <p style="color: #457B9D; font-weight: bold;">Toutes les notes ont été enregistrées avec succès :</p>
             <hr style="border: 0; border-top: 1px solid #e1e4e8; margin: 15px 0;">
             <?php
+            // Récapitulatif des fautes enregistrées pour chaque élève
             require 'connexion.php';
             foreach ($notes as $ideleve => $note) {
                 $ideleve_sec = intval($ideleve);
-                $res = mysqli_query($connect, "SELECT prenom, nom FROM eleves WHERE ideleve = $ideleve_sec");
+                $query_eleve = "SELECT prenom, nom FROM eleves WHERE ideleve = $ideleve_sec";
+                $res = mysqli_query($connect, $query_eleve);
+                if (!$res) {
+                    die("Query failed: $query_eleve " . mysqli_error($connect));
+                }
                 $eleve = mysqli_fetch_assoc($res);
                 echo "<p><strong>" . htmlspecialchars($eleve['prenom'] . " " . $eleve['nom']) . " :</strong> " . intval($note) . " fautes / 40</p>";
             }

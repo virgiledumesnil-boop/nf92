@@ -16,6 +16,7 @@
 
                 <?php
 
+                // Liste déroulante des élèves pour choisir quel calendrier afficher
                 require 'connexion.php';
                 $requete = "SELECT `ideleve`,`nom`,`prenom`,`dateNaiss` FROM eleves WHERE 1";
                 $resultat = mysqli_query($connect,$requete);
