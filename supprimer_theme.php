@@ -40,8 +40,8 @@ if (!$erreur) {
         if (mysqli_query($connect, $query_suppression)) {
             $suppression_reussie = true;
         }
-        mysqli_close($connect);
     }
+    mysqli_close($connect);
 }
 
 ?>

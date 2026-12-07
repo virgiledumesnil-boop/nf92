@@ -1,19 +1,22 @@
 <?php
 $erreur = false;
 require 'connexion.php';
-    $requete = "SELECT * FROM eleves WHERE 1";
-    $resultat = mysqli_query($connect,$requete);
-    if (!$resultat) {
-        die("Query failed: $requete" . mysqli_error($connect));
-    } 
-    else {
-        $resultats = mysqli_num_rows($resultat);
-        if($resultats == 0){
-            $erreur = true;
-            $erreur_type = "aucun_eleve";
-        }
+$requete = "SELECT * FROM eleves WHERE 1";
+$resultat = mysqli_query($connect,$requete);
+date_default_timezone_set('Europe/Paris');
+$date = date('Y-m-d');
+if (!$resultat) {
+    die("Query failed: $requete" . mysqli_error($connect));
+} 
+else {
+    $resultats = mysqli_num_rows($resultat);
+    if($resultats == 0){
+        $erreur = true;
+        $erreur_type = "aucun_eleve";
     }
+}
 
+if(!$erreur){
     $requete = "SELECT * FROM seances WHERE 1";
     $resultat = mysqli_query($connect,$requete);
     if (!$resultat) {
@@ -26,7 +29,34 @@ require 'connexion.php';
             $erreur_type = "aucune_seance";
         }
     }
-    mysqli_close($connect);
+}
+
+if(!$erreur){
+    $seances_libres = [];
+    $requete = "SELECT * FROM seances WHERE DateSeance >= '$date'";
+    $resultat = mysqli_query($connect,$requete);
+    if (!$resultat) {
+        die("Query failed: $requete" . mysqli_error($connect));
+    } 
+    else {
+        while($row = mysqli_fetch_assoc($resultat)){
+            $idseance = $row['idseance'];
+            $EffMax = $row['EffMax'];
+
+            $query_seance = "SELECT * FROM inscription WHERE idseance=$idseance";
+            $result_seance = mysqli_query($connect,$query_seance);
+            $nb_inscrit = mysqli_num_rows($result_seance);
+            if($nb_inscrit < $EffMax){
+                $seances_libres[] = $row;
+            }
+        }
+        if(count($seances_libres) == 0){
+            $erreur = true;
+            $erreur_type = "aucune_seance_libres";
+        }
+    }
+}
+mysqli_close($connect);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -41,12 +71,9 @@ require 'connexion.php';
             <h1>Corriger les informations</h1>
             <div class="form-container">
                 <?php
-                if ($erreur_type == "aucun_eleve") {
-                    echo "<p class='texte-erreur'>Aucun élève à inscrire.</p>";
-                }
-                elseif ($erreur_type == "aucune_seance") {
-                    echo "<p class='texte-erreur'>Aucune séance disponible.</p>";
-                }
+                if ($erreur_type == "aucun_eleve") {echo "<p class='texte-erreur'>Aucun élève à inscrire.</p>";}
+                elseif ($erreur_type == "aucune_seance") {echo "<p class='texte-erreur'>Aucune séance disponible.</p>";}
+                elseif ($erreur_type == "aucune_seance_libres") {echo "<p class='texte-erreur'>Aucune séance libre disponible.</p>";}
                 ?>
             </div>
         <?php else: ?>
@@ -71,7 +98,7 @@ require 'connexion.php';
                         echo "<label for='eleve'>Élèves disponibles :</label>";
                         echo "<select name='eleve' size='1' required>";
                         while ($row = mysqli_fetch_assoc($resultat)) {
-                            echo "<option value='" . $row['ideleve'] . "'>" . htmlspecialchars($row['prenom']) . " " . htmlspecialchars($row['nom']) . " né(e) le " . htmlspecialchars($row['dateNaiss']) . " inscit(e) le " . htmlspecialchars($row['dateInscription']) . "</option>";
+                            echo "<option value='" . $row['ideleve'] . "'>" . htmlspecialchars($row['prenom']) . " " . htmlspecialchars($row['nom']) . " né(e) le " . htmlspecialchars($row['dateNaiss']) . " inscrit(e) le " . htmlspecialchars($row['dateInscription']) . "</option>";
                             
                         }
                         echo "</select>";

@@ -74,7 +74,7 @@ if (!$erreur) {
         <h1>Corriger les informations</h1>
 
         <div class="form-container">
-            <form action="desinscrire_eleve.php" method="post">
+            <form action="desinscrire_seance.php" method="post">
                 <div class="form-group">
 
                 <?php
@@ -189,7 +189,7 @@ if (!$erreur) {
         <?php else: ?>
             <h1>Erreur technique</h1>
             <div class="resultat-carte" style="border-left-color: #E63946;">
-                <p>Impossible de se connecter à la base de données ou de desinscrire l'élève.</p>
+                <p>Impossible de se connecter à la base de données ou de désinscrire l'élève.</p>
                 <p>Veuillez contacter l'administrateur.</p>
             </div>
         <?php endif; ?>

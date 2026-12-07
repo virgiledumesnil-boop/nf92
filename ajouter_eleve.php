@@ -109,6 +109,7 @@ if (!$erreur && !$homonyme) {
 
                     <div class="form-actions">
                         <input type="submit" value="<?php if($erreur){echo"Corriger les informations";}else{echo "Confirmer l'homonyme";}; ?>">
+                        <a href="ajout_eleve.html" target="contenu" class="continuer">Abandoner l'enregistrement</a>
                     </div>
 
                     <div>

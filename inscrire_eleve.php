@@ -123,7 +123,7 @@ if (!$erreur) {
                     echo "<select name='eleve' size='1' $classe_select required>";
                     while ($row = mysqli_fetch_assoc($resultat)) {
                         $selected = ($row['ideleve']==$ideleve) ? "selected" : "";
-                        echo "<option value='" . $row['ideleve'] . "' $selected>" . htmlspecialchars($row['prenom']) . " " . htmlspecialchars($row['nom']) . " né(e) le " . htmlspecialchars($row['dateNaiss']) . " Inscit le " . htmlspecialchars($row['dateInscription']) . "</option>";
+                        echo "<option value='" . $row['ideleve'] . "' $selected>" . htmlspecialchars($row['prenom']) . " " . htmlspecialchars($row['nom']) . " né(e) le " . htmlspecialchars($row['dateNaiss']) . " Inscrit(e) le " . htmlspecialchars($row['dateInscription']) . "</option>";
                         
                     }
                     echo "</select>";
@@ -140,7 +140,7 @@ if (!$erreur) {
                 } 
                 else {
                     echo "<label for='seance'>Séances disponibles :</label>";
-                    $classe_select = ($erreur_type == "seance" || $erreur_type == "existe_deja" || $erreur_type == "plus_de_place" || $erreur_type == "seance_passee" || $erreur_type == "seance_ninexistante") ? "class='erreur-champ'" : "";
+                    $classe_select = ($erreur_type == "seance" || $erreur_type == "existe_deja" || $erreur_type == "plus_de_place" || $erreur_type == "seance_passee" || $erreur_type == "seance_inexistante") ? "class='erreur-champ'" : "";
                     echo "<select name='seance' size='1' $classe_select required>";
                     while ($row = mysqli_fetch_assoc($resultat)) {
 
@@ -177,10 +177,10 @@ if (!$erreur) {
                     }
                     echo "</select>";
                     if ($erreur_type=="seance"){echo"<span class='texte-erreur'>Veuillez sélectionner une séance</span>";};
-                    if ($erreur_type == "existe_deja"){echo "<span class='texte-erreur'>Cet élève est déjà inscrit à cette séance</span>";}
-                    if ($erreur_type == "plus_de_place"){echo "<span class='texte-erreur'>La séance n'as plus de place</span>";}
+                    if ($erreur_type == "existe_deja"){echo "<span class='texte-erreur'>Cet élève est déjà inscrit(e) à cette séance</span>";}
+                    if ($erreur_type == "plus_de_place"){echo "<span class='texte-erreur'>La séance n'a plus de place</span>";}
                     if ($erreur_type == "seance_passee"){echo "<span class='texte-erreur'>La séance est déjà passée</span>";}
-                    if ($erreur_type == "seance_ninexistante"){echo "<span class='texte-erreur'>La séance n'existe pas</span>";}
+                    if ($erreur_type == "seance_inexistante"){echo "<span class='texte-erreur'>La séance n'existe pas</span>";}
                     echo "</div>";
                 }
 
@@ -217,9 +217,9 @@ if (!$erreur) {
 
                 <p><strong>Theme :</strong> <?php echo htmlspecialchars($theme); ?></p>
                 <p><strong>Date :</strong> <?php echo htmlspecialchars($date_seance); ?></p>
-                <p><strong>Eleve :</strong> <?php echo htmlspecialchars($prenom) . " " . htmlspecialchars($nom) . " né le $date_naissance" ; ?></p>
+                <p><strong>Eleve :</strong> <?php echo htmlspecialchars($prenom) . " " . htmlspecialchars($nom) . " né(e) le $date_naissance" ; ?></p>
                 <hr style="border: 0; border-top: 1px solid #e1e4e8; margin: 15px 0;">
-                <p style="color: #457B9D; font-weight: bold;">L'élève a été inscrit avec succès à la séance.</p>
+                <p style="color: #457B9D; font-weight: bold;">L'élève a été inscrit(e) avec succès à la séance.</p>
                 <div class="back-home">
                     <a href="inscription_eleve.php" target="contenu" class="valider">Inscrire un autre élève</a>
                     <a href="accueil.html" target="contenu" class="continuer">Retour à l'accueil</a>

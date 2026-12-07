@@ -53,7 +53,7 @@ require 'connexion.php';
         <?php else: ?>
             <h1>Désinscrire un élève d'une séance</h1>
             <div class="form-container">
-                <form action="desinscrire_eleve.php" method="post">
+                <form action="desinscrire_seance.php" method="post">
                     <div class="form-group">
 
                 <?php

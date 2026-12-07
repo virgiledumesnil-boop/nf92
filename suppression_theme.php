@@ -30,7 +30,7 @@ require 'connexion.php';
             <div class="form-container">
                 <?php
                 if ($erreur_type == "aucun_theme") {
-                    echo "<p class='texte-erreur'>Aucun thèmes à supprimer.</p>";
+                    echo "<p class='texte-erreur'>Aucun thème à supprimer.</p>";
                 }
                 ?>
             </div>

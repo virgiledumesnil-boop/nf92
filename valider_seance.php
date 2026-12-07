@@ -105,7 +105,7 @@ if(!$erreur){
                         
                     }
                     echo "</select>";
-                    if($erreur_type=="pas d'eleves"){echo "<span class='texte-erreur'>Aucun élèves n'est inscrits à cette séance</span>";};
+                    if($erreur_type=="pas d'eleves"){echo "<span class='texte-erreur'>Aucun élève n'est inscrit à cette séance</span>";};
                     if($erreur_type=="seance"){echo "<span class='texte-erreur'>Veuillez saisir une séance</span>";};
                     if($erreur_type=="seance_futur"){echo "<span class='texte-erreur'>La séance n'est pas encore passée</span>";}
 
@@ -151,8 +151,8 @@ if(!$erreur){
                             $nom = htmlspecialchars($eleve['nom']);
 
                             echo "<div class='form-group'>";
-                            echo "<label for='note_$ideleve'>Note de $prenom $nom :</label>";
-                            echo "<input type='number' id='note_$ideleve' min='0' max='20' name='notes[$ideleve]' value='$note' placeholder='Note (0-20)' required>";
+                            echo "<label for='note_$ideleve'>Nombres de fautes de $prenom $nom :</label>";
+                            echo "<input type='number' id='note_$ideleve' min='0' max='40' name='notes[$ideleve]' value='$note' placeholder='Nombres de fautes (0-40)' required>";
                             echo "</div>";
                         }
                     }

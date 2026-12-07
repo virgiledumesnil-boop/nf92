@@ -1,10 +1,12 @@
 <?php
 date_default_timezone_set('Europe/Paris');
+$date_actuelle = date('Y-m-d');
 
 $idseance = isset($_POST['idseance']) ? intval($_POST['idseance']) : 0;
 $notes = isset($_POST['notes']) && is_array($_POST['notes'])? $_POST['notes'] : [];
 
 $erreur = false;
+$erreur_type = "";
 $erreurs_eleves = [];
 $mise_a_jour_reussie = false;
 
@@ -30,13 +32,20 @@ if(!$erreur){
         die("Query failed: $query_seance" . mysqli_error($connect));
     } 
     else {
-        $seance = mysqli_fetch_assoc($result_seance);
-        $date_seance = $seance['DateSeance'];
-        if($date_seance > date('Y-m-d')){
-            $erreur = TRUE;
-            $erreur_type = "seance_futur";
+        if(mysqli_num_rows($result_seance) != 0){
+            $seance = mysqli_fetch_assoc($result_seance);
+            $date_seance = $seance['DateSeance'];            
+            if($date_seance > $date_actuelle){
+                $erreur = true;
+                $erreur_type = "seance_futur";
+            }
+        }
+        else{
+            $erreur = true;
+            $erreur_type = "seance_inexistante";
         }
     }
+    mysqli_close($connect);
 }
 
 if (!$erreur) {
@@ -52,7 +61,6 @@ if (!$erreur) {
             $tout_ok = false;
         }
     }
-
     if ($tout_ok) {
         $mise_a_jour_reussie = true;
     }
@@ -87,14 +95,15 @@ if (!$erreur) {
                     $classe_input = $a_une_erreur ? "class='erreur-champ'" : "";
 
                     echo "<div class='form-group'>";
-                    echo "<label for='note_$ideleve_sec'>Note de " . htmlspecialchars($eleve['prenom'] . " " . $eleve['nom']) . " :</label>";
+                    echo "<label for='note_$ideleve_sec'>Nombres de fautes de " . htmlspecialchars($eleve['prenom'] . " " . $eleve['nom']) . " :</label>";
                     echo "<input type='number' id='note_$ideleve_sec' name='notes[$ideleve_sec]' min='0' max='40' value='" . htmlspecialchars($note_saisie) . "' $classe_input required>";
-                    if ($a_une_erreur) {
-                        echo "<span class='texte-erreur'>La note doit être comprise entre 0 et 40.</span>";
-                    }
+                    if ($a_une_erreur) {echo "<span class='texte-erreur'>Les nombres de fautes doivent être compris entre 0 et 40.</span>";}
                     echo "</div>";
                 }
                 mysqli_close($connect);
+
+                if ($erreur_type == "seance_futur"){echo "<span class='texte-erreur'>La séance n'est pas encore passée.</span>";}
+                if ($erreur_type == "seance_inexistante"){echo "<span class='texte-erreur'>La séance n'existe pas.</span>";}
                 ?>
 
                 <div class="form-actions">
@@ -114,7 +123,7 @@ if (!$erreur) {
                 $ideleve_sec = intval($ideleve);
                 $res = mysqli_query($connect, "SELECT prenom, nom FROM eleves WHERE ideleve = $ideleve_sec");
                 $eleve = mysqli_fetch_assoc($res);
-                echo "<p><strong>" . htmlspecialchars($eleve['prenom'] . " " . $eleve['nom']) . " :</strong> " . intval($note) . " / 40</p>";
+                echo "<p><strong>" . htmlspecialchars($eleve['prenom'] . " " . $eleve['nom']) . " :</strong> " . intval($note) . " fautes / 40</p>";
             }
             mysqli_close($connect);
             ?>
