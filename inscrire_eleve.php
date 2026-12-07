@@ -27,7 +27,7 @@ if (!$erreur) {
     $query = "SELECT * FROM seances WHERE `idseance`= $idseance";
     $result = mysqli_query($connect, $query);
 
-    if(!$result && mysqli_num_rows($result) == 0){
+    if(!$result || mysqli_num_rows($result) == 0){
         $erreur = true;
         $erreur_type = "seance_inexistante";
     }
@@ -118,17 +118,16 @@ if (!$erreur) {
                     die("Query failed: $requete" . mysqli_error($connect));
                 } 
                 else {
-                    echo "<label for='eleve'>Eleves disponibles :</label>";
-                    $classe_select = ($erreur_type == "eleve" || $erreur_type == "existe_deja" || $erreur_type == "eleve_inexistant") ? "class='erreur-champ'" : "";
+                    echo "<label for='eleve'>Élèves disponibles :</label>";
+                    $classe_select = ($erreur_type == "eleve" || $erreur_type == "eleve_inexistant") ? "class='erreur-champ'" : "";
                     echo "<select name='eleve' size='1' $classe_select required>";
                     while ($row = mysqli_fetch_assoc($resultat)) {
                         $selected = ($row['ideleve']==$ideleve) ? "selected" : "";
-                        echo "<option value='" . $row['ideleve'] . "' $selected>" . htmlspecialchars($row['prenom']) . " " . htmlspecialchars($row['nom']) . " naît le " . htmlspecialchars($row['dateNaiss']) . " Inscit le " . htmlspecialchars($row['dateInscription']) . "</option>";
+                        echo "<option value='" . $row['ideleve'] . "' $selected>" . htmlspecialchars($row['prenom']) . " " . htmlspecialchars($row['nom']) . " né(e) le " . htmlspecialchars($row['dateNaiss']) . " Inscit le " . htmlspecialchars($row['dateInscription']) . "</option>";
                         
                     }
                     echo "</select>";
                     if ($erreur_type == "eleve"){echo "<span class='texte-erreur'>Veuillez choisir un élève</span>";}
-                    if ($erreur_type == "existe_deja"){echo "<span class='texte-erreur'>l'élève est deja inscrit à cette séance</span>";}
                     if ($erreur_type == "eleve_inexistant"){echo "<span class='texte-erreur'>l'élève n'existe pas dans la base de données</span>";}
                     echo "</div>";
                     echo "<div class='form-group'>";
@@ -141,7 +140,7 @@ if (!$erreur) {
                 } 
                 else {
                     echo "<label for='seance'>Séances disponibles :</label>";
-                    $classe_select = ($erreur_type == "seance" || $erreur_type == "existe_deja" || $erreur_type == "plus_de_place" || $erreur_type == "seance_passée" || $erreur_type == "seance_ninexistante") ? "class='erreur-champ'" : "";
+                    $classe_select = ($erreur_type == "seance" || $erreur_type == "existe_deja" || $erreur_type == "plus_de_place" || $erreur_type == "seance_passee" || $erreur_type == "seance_ninexistante") ? "class='erreur-champ'" : "";
                     echo "<select name='seance' size='1' $classe_select required>";
                     while ($row = mysqli_fetch_assoc($resultat)) {
 
@@ -177,10 +176,10 @@ if (!$erreur) {
                         
                     }
                     echo "</select>";
-                    if ($erreur_type=="seance"){echo"<span class='texte-erreur'>Veuillez selectioner une séance</span>";};
+                    if ($erreur_type=="seance"){echo"<span class='texte-erreur'>Veuillez sélectionner une séance</span>";};
                     if ($erreur_type == "existe_deja"){echo "<span class='texte-erreur'>Cet élève est déjà inscrit à cette séance</span>";}
                     if ($erreur_type == "plus_de_place"){echo "<span class='texte-erreur'>La séance n'as plus de place</span>";}
-                    if ($erreur_type == "seance_passée"){echo "<span class='texte-erreur'>La séance est déjà passée</span>";}
+                    if ($erreur_type == "seance_passee"){echo "<span class='texte-erreur'>La séance est déjà passée</span>";}
                     if ($erreur_type == "seance_ninexistante"){echo "<span class='texte-erreur'>La séance n'existe pas</span>";}
                     echo "</div>";
                 }
@@ -229,7 +228,7 @@ if (!$erreur) {
         <?php else: ?>
             <h1>Erreur technique</h1>
             <div class="resultat-carte" style="border-left-color: #E63946;">
-                <p>Impossible de se connecter à la base de données ou d'enregistrer l'élève.</p>
+                <p>Impossible de se connecter à la base de données ou d'inscrire l'élève.</p>
                 <p>Veuillez contacter l'administrateur.</p>
             </div>
         <?php endif; ?>

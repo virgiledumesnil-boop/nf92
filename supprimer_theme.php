@@ -50,7 +50,7 @@ if (!$erreur) {
 <html lang="fr">
     <head>
         <meta charset="UTF-8">
-        <title>Supression d'un thème</title>
+        <title>Suppression d'un thème</title>
         <link rel="stylesheet" href="style.css">
     </head>
     <body>
@@ -60,12 +60,11 @@ if (!$erreur) {
 
             <div class="form-container">
 
-            <form action="supprimer_theme.php" method="post" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce thème ? (vous pourrez le reactiver plus tard)');">
+            <form action="supprimer_theme.php" method="post" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce thème ? (vous pourrez le réactiver plus tard)');">
 
                 <div class="form-group">
 
                 <?php
-
                 require 'connexion.php';
                 $requete = "SELECT `idtheme`,`nom` FROM themes WHERE supprime = 0";
                 $resultat = mysqli_query($connect,$requete);
@@ -84,10 +83,9 @@ if (!$erreur) {
                     if($erreur_type=="existe_pas"){echo "<span class='texte-erreur'>Ce thème n'existe pas</span>";}
                     if($erreur_type=="deja_supprime"){echo "<span class='texte-erreur'>Ce thème a déjà été supprimé</span>";}
                 }
+                mysqli_close($connect);
                 ?>
-
                     </div>
-
                     <div class="form-actions">
                         <input type="submit" style="background-color: var(--supprime);" value="Supprimer">
                     </div>
@@ -97,19 +95,18 @@ if (!$erreur) {
             <h1>Opération réussie</h1>
             <div class="resultat-carte">
                 <p><strong>Nom du theme :</strong> <?php echo htmlspecialchars($nom_theme); ?></p>
-                <p><strong>Description :</strong> <?php echo htmlspecialchars($description_theme); ?></p>
+                <p><strong>Description :</strong> <?php echo htmlspecialchars($description); ?></p>
                 <hr style="border: 0; border-top: 1px solid #e1e4e8; margin: 15px 0;">
                 <p style='color: #457B9D; font-weight: bold;'>Le theme a été supprimé avec succès de la base de données.</p>
-            </div>
-            <div class="back-home">
-                <a href="suppression_theme.php" target="contenu" class="valider">Supprimer un autre thème</a>
-                <a href="accueil.html" target="contenu" class="continuer">Retour à l'accueil</a>
-            </div>
+                <div class="back-home">
+                    <a href="suppression_theme.php" target="contenu" class="valider">Supprimer un autre thème</a>
+                    <a href="accueil.html" target="contenu" class="continuer">Retour à l'accueil</a>
+                </div>
             </div>
         <?php else: ?>
             <h1>Erreur technique</h1>
             <div class="resultat-carte" style="border-left-color: #E63946;">
-                <p>Impossible de se connecter à la base de données ou d'enregistrer l'élève.</p>
+                <p>Impossible de se connecter à la base de données ou de supprimer le thème.</p>
                 <p>Veuillez contacter l'administrateur.</p>
             </div>
         <?php endif; ?>

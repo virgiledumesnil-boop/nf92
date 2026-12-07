@@ -73,17 +73,18 @@ if (!$erreur) {
                     }
                     echo "</select>";
                 }
-                
-                    if ($erreur_type=="ideleve"){echo"<span class='texte-erreur'>Veuillez selectioner un élève</span>";};
-                    if ($erreur_type == "inexistant"){echo "<span class='texte-erreur'>l'élève n'existe pas dans la base de donnée</span>";}
+                mysqli_close($connect);
+
+                if ($erreur_type=="ideleve"){echo"<span class='texte-erreur'>Veuillez selectionner un élève</span>";};
+                if ($erreur_type == "inexistant"){echo "<span class='texte-erreur'>l'élève n'existe pas dans la base de données</span>";}
                 ?>
-                    </div>
+                </div>
 
 
-                    <div class="form-actions">
-                        <input type="submit" value="Corriger">
-                        <input type="reset" value="Réinitialiser">
-                    </div>
+                <div class="form-actions">
+                    <input type="submit" value="Corriger">
+                    <input type="reset" value="Réinitialiser">
+                </div>
             </form>
         </div>
         <?php elseif ($lecture_reussie): ?>
@@ -99,7 +100,7 @@ if (!$erreur) {
                 <p><strong>Date d'Inscription :</strong> <?php echo htmlspecialchars($date_ins); ?></p>
 
                 <hr style="border: 0; border-top: 1px solid #e1e4e8; margin: 15px 0;">
-                <p style="color: #457B9D; font-weight: bold;">Voici l'élève que vous avez sélectioné</p>
+                <p style="color: #457B9D; font-weight: bold;">Voici l'élève que vous avez sélectionné</p>
                 <div class="back-home">
                     <a href="consultation_eleve.php" target="contenu" class="valider">Consulter un autre élève</a>
                     <a href="accueil.html" target="contenu" class="continuer">Retour à l'accueil</a>
@@ -108,7 +109,7 @@ if (!$erreur) {
         <?php else: ?>
             <h1>Erreur technique</h1>
             <div class="resultat-carte" style="border-left-color: #E63946;">
-                <p>Impossible de se connecter à la base de données ou d'enregistrer l'élève.</p>
+                <p>Impossible de se connecter à la base de données ou de consulter l'élève.</p>
                 <p>Veuillez contacter l'administrateur.</p>
             </div>
         <?php endif; ?>

@@ -1,3 +1,38 @@
+<?php
+$erreur = false;
+$inscriptions_futur=[];
+date_default_timezone_set('Europe/Paris');
+$date = date('Y-m-d');
+require 'connexion.php';
+
+    $requete = "SELECT * FROM inscription";
+    $resultat = mysqli_query($connect,$requete);
+    if (!$resultat) {
+        die("Query failed: $requete" . mysqli_error($connect));
+    } 
+    else {
+        while ($row = mysqli_fetch_assoc($resultat)) {
+            $idseance = $row['idseance'];
+            $query_seance = "SELECT * FROM seances WHERE idseance=$idseance";
+            $result_seance = mysqli_query($connect,$query_seance);
+            if (!$result_seance) {
+                die("Query failed: $query_seance" . mysqli_error($connect));
+            } 
+            else {
+                $seance = mysqli_fetch_assoc($result_seance);
+                $date_seance = $seance['DateSeance'];
+                if ($date_seance >= $date) {
+                    $inscriptions_futur[] = $row;
+                }
+            }
+        }
+        if(empty($inscriptions_futur)){
+            $erreur = true;
+            $erreur_type = "aucune_inscription";
+        }
+    }
+    mysqli_close($connect);
+?>
 <!DOCTYPE html>
 <html lang="fr">
     <head>
@@ -6,15 +41,22 @@
         <link rel="stylesheet" href="style.css">
     </head>
     <body>
-        <h1>Désinscrire un élève d'une séance</h1>
-        <div class="form-container">
-            <form action="desinscrire_eleve.php" method="post">
-                <div class="form-group">
+        <?php if ($erreur): ?>
+            <h1>Corriger les informations</h1>
+            <div class="form-container">
+                <?php
+                if ($erreur_type == "aucune_inscription") {
+                    echo "<p class='texte-erreur'>Aucune inscription à désinscrire.</p>";
+                }
+                ?>
+            </div>
+        <?php else: ?>
+            <h1>Désinscrire un élève d'une séance</h1>
+            <div class="form-container">
+                <form action="desinscrire_eleve.php" method="post">
+                    <div class="form-group">
 
                 <?php
-
-                date_default_timezone_set('Europe/Paris');
-                $date = date('Y-m-d');
                 require 'connexion.php';
 
                 $query_inscription = "SELECT * FROM inscription WHERE 1";
@@ -62,7 +104,7 @@
                             $date_naissance = $eleve['dateNaiss'];
                         }
                         if($date_seance >= $date){
-                            echo "<option value ='$idseance-$ideleve'>" . htmlspecialchars($prenom_eleve) . " " . htmlspecialchars($nom_eleve) . " né(e) le " . htmlspecialchars($date_naissance) . " inscrit a la séance du " . htmlspecialchars($date_seance) . " sur le thème '" . htmlspecialchars($nom_theme) . "'</option>";
+                            echo "<option value ='$idseance-$ideleve'>" . htmlspecialchars($prenom_eleve) . " " . htmlspecialchars($nom_eleve) . " né(e) le " . htmlspecialchars($date_naissance) . " inscrit à la séance du " . htmlspecialchars($date_seance) . " sur le thème '" . htmlspecialchars($nom_theme) . "'</option>";
                         }
                     }
                     echo "</select>";
@@ -72,11 +114,11 @@
                 mysqli_close($connect);
                 ?>
                 <div class="form-actions">
-                    <input type="submit" class="form-supprimer" value="Desinscrire">
+                    <input type="submit" class="form-supprimer" value="Désinscrire">
                     <input type="reset" value="Réinitialiser">
                 </div>
             </form>
-
         </div>
+        <?php endif; ?>
     </body>
 </html>

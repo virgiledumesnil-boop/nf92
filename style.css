@@ -97,11 +97,10 @@ h2{
 }
 
 .voiture {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 300px;
-  padding-top: 400px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 70vh;
 }
 
 /* --- Formulaire : Conteneur --- */

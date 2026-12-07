@@ -15,9 +15,26 @@ if ($idseance <= 0 || empty($notes)) {
 
 if (!$erreur) {
     foreach ($notes as $ideleve => $note) {
-        if ($note === '' || !is_numeric($note) || $note < 0 || $note > 20) {
+        if ($note === '' || !is_numeric($note) || $note < 0 || $note > 40) {
             $erreur = true;
             $erreurs_eleves[] = intval($ideleve);
+        }
+    }
+}
+
+if(!$erreur){
+    require 'connexion.php';
+    $query_seance = "SELECT * FROM seances WHERE `idseance`=" . $idseance . "";
+    $result_seance = mysqli_query($connect,$query_seance);
+    if (!$result_seance) {
+        die("Query failed: $query_seance" . mysqli_error($connect));
+    } 
+    else {
+        $seance = mysqli_fetch_assoc($result_seance);
+        $date_seance = $seance['DateSeance'];
+        if($date_seance > date('Y-m-d')){
+            $erreur = TRUE;
+            $erreur_type = "seance_futur";
         }
     }
 }
@@ -40,23 +57,6 @@ if (!$erreur) {
         $mise_a_jour_reussie = true;
     }
     mysqli_close($connect);
-}
-
-if(!$erreur){
-    require 'connexion.php';
-    $query_seance = "SELECT * FROM seances WHERE `idseance`=" . $idseance . "";
-    $result_seance = mysqli_query($connect,$query_seance);
-    if (!$result_seance) {
-        die("Query failed: $query_seance" . mysqli_error($connect));
-    } 
-    else {
-        $seance = mysqli_fetch_assoc($result_seance);
-        $date_seance = $seance['DateSeance'];
-        if($date_seance > date('Y-m-d')){
-            $erreur = TRUE;
-            $erreur_type = "seance_futur";
-        }
-    }
 }
 
 ?>
@@ -88,9 +88,9 @@ if(!$erreur){
 
                     echo "<div class='form-group'>";
                     echo "<label for='note_$ideleve_sec'>Note de " . htmlspecialchars($eleve['prenom'] . " " . $eleve['nom']) . " :</label>";
-                    echo "<input type='number' id='note_$ideleve_sec' name='notes[$ideleve_sec]' min='0' max='20' value='" . htmlspecialchars($note_saisie) . "' $classe_input required>";
+                    echo "<input type='number' id='note_$ideleve_sec' name='notes[$ideleve_sec]' min='0' max='40' value='" . htmlspecialchars($note_saisie) . "' $classe_input required>";
                     if ($a_une_erreur) {
-                        echo "<span class='texte-erreur'>La note doit être comprise entre 0 et 20.</span>";
+                        echo "<span class='texte-erreur'>La note doit être comprise entre 0 et 40.</span>";
                     }
                     echo "</div>";
                 }
@@ -114,7 +114,7 @@ if(!$erreur){
                 $ideleve_sec = intval($ideleve);
                 $res = mysqli_query($connect, "SELECT prenom, nom FROM eleves WHERE ideleve = $ideleve_sec");
                 $eleve = mysqli_fetch_assoc($res);
-                echo "<p><strong>" . htmlspecialchars($eleve['prenom'] . " " . $eleve['nom']) . " :</strong> " . intval($note) . " / 20</p>";
+                echo "<p><strong>" . htmlspecialchars($eleve['prenom'] . " " . $eleve['nom']) . " :</strong> " . intval($note) . " / 40</p>";
             }
             mysqli_close($connect);
             ?>

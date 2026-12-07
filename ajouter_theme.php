@@ -115,9 +115,9 @@ if (!$erreur && !$insertion_reussie) {
         <?php else: ?>
             <h1>Erreur technique</h1>
             <div class="resultat-carte" style="border-left-color: #E63946;">
-                <p>Impossible de se connecter à la base de données ou d'enregistrer l'élève.</p>
+                <p>Impossible de se connecter à la base de données ou d'enregistrer le thème.</p>
                 <p>Veuillez contacter l'administrateur.</p>
             </div>
         <?php endif; ?>
-    <body>
+    </body>
 </html>

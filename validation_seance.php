@@ -1,3 +1,23 @@
+<?php
+$erreur = false;
+date_default_timezone_set('Europe/Paris');
+$date = date('Y-m-d');
+require 'connexion.php';
+
+    $requete = "SELECT * FROM seances WHERE DateSeance <= '$date'";
+    $resultat = mysqli_query($connect,$requete);
+    if (!$resultat) {
+        die("Query failed: $requete" . mysqli_error($connect));
+    } 
+    else {
+        $resultats = mysqli_num_rows($resultat);
+        if($resultats == 0){
+            $erreur = true;
+            $erreur_type = "aucune_seance";
+        }
+    }
+    mysqli_close($connect);
+?>
 <!DOCTYPE html>
 <html lang="fr">
     <head>
@@ -6,10 +26,20 @@
         <link rel="stylesheet" href="style.css">
     </head>
     <body>
-        <h1>Valider une séance</h1>
-        <div class="form-container">
-            <form action="valider_seance.php" method="post">
-                <div class="form-group">
+        <?php if ($erreur): ?>
+            <h1>Corriger les informations</h1>
+            <div class="form-container">
+                <?php
+                if ($erreur_type == "aucune_seance") {
+                    echo "<p class='texte-erreur'>Aucune séance à valider.</p>";
+                }
+                ?>
+            </div>
+        <?php else: ?>
+            <h1>Valider une séance</h1>
+            <div class="form-container">
+                <form action="valider_seance.php" method="post">
+                    <div class="form-group">
 
                 <?php
 
@@ -53,11 +83,11 @@
                 mysqli_close($connect);
                 ?>
                 <div class="form-actions">
-                    <input type="submit" value="Enregistrer">
+                    <input type="submit" value="Valider">
                     <input type="reset" value="Réinitialiser">
                 </div>
             </form>
-
         </div>
+        <?php endif; ?>
     </body>
 </html>

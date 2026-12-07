@@ -18,7 +18,7 @@ $erreur = true;
     }
     elseif (empty($ideleve_form)){
         $erreur_type="eleve";
-    }     
+    }
 }
 
 if (!$erreur) {
@@ -65,7 +65,7 @@ if (!$erreur) {
 <html lang="fr">
     <head>
         <meta charset="UTF-8">
-        <title>Inscription à une séance</title>
+        <title>Désinscription d'un élève</title>
         <link rel="stylesheet" href="style.css">
     </head>
     <body>
@@ -129,19 +129,21 @@ if (!$erreur) {
                             $date_naissance = $eleve['dateNaiss'];
                         }
                         $selected = ($ideleve == $ideleve_form && $idseance == $idseance_form) ? "selected" : "";
-                        echo "<option value ='$idseance-$ideleve' $selected>" . htmlspecialchars($prenom_eleve) . " " . htmlspecialchars($nom_eleve) . " né(e) le " . htmlspecialchars($date_naissance) . " inscrit a la séance du " . htmlspecialchars($date_seance) . " sur le thème '" . htmlspecialchars($nom_theme) ."'</option>";
+                        if($date_seance >= $date){
+                            echo "<option value ='$idseance-$ideleve' $selected>" . htmlspecialchars($prenom_eleve) . " " . htmlspecialchars($nom_eleve) . " né(e) le " . htmlspecialchars($date_naissance) . " inscrit à la séance du " . htmlspecialchars($date_seance) . " sur le thème '" . htmlspecialchars($nom_theme) ."'</option>";
+                        }
                     }
                     echo "</select>";
-                    echo "</div>";
-                    if($erreur_type=="eleve"){echo"<span class='texte-erreur'>L'eleve n'as pas été identifié</span>";}
-                    if($erreur_type=="seance"){echo"<span class='texte-erreur'>La séance n'as pas été identifié</span>";}
+                    if($erreur_type=="eleve"){echo"<span class='texte-erreur'>L'élève n'a pas été identifié(e)</span>";}
+                    if($erreur_type=="seance"){echo"<span class='texte-erreur'>La séance n'a pas été identifiée</span>";}
                     if($erreur_type=="pas_inscrit"){echo"<span class='texte-erreur'>L'élève n'est pas inscrit à la séance</span>";}
                     if($erreur_type=="seance_passée"){echo"<span class='texte-erreur'>La séance est déjà passée</span>";}
+                    echo "</div>";
                 }
                 mysqli_close($connect);
                 ?>
                 <div class="form-actions">
-                    <input type="submit" class="form-supprimer" value="Desinscrire">
+                    <input type="submit" class="form-supprimer" value="Désinscrire">
                     <input type="reset" value="Réinitialiser">
                 </div>
             </form>
@@ -178,16 +180,16 @@ if (!$erreur) {
                 <p><strong>Date :</strong> <?php echo htmlspecialchars($date_seance); ?></p>
                 <p><strong>Eleve :</strong> <?php echo htmlspecialchars($prenom_eleve) . " " . htmlspecialchars($nom_eleve) . " né(e) le $date_naissance" ; ?></p>
                 <hr style="border: 0; border-top: 1px solid #e1e4e8; margin: 15px 0;">
-                <p style="color: #457B9D; font-weight: bold;">L'élève a été desinscrit de la séance avec succès.</p>
+                <p style="color: #457B9D; font-weight: bold;">L'élève a été désinscrit de la séance avec succès.</p>
                 <div class="back-home">
-                    <a href="desinscription_seance.php" target="contenu" class="valider">Desinscrire un autre élève</a>
+                    <a href="desinscription_seance.php" target="contenu" class="valider">Désinscrire un autre élève</a>
                     <a href="accueil.html" target="contenu" class="continuer">Retour à l'accueil</a>
                 </div>
             </div>
         <?php else: ?>
             <h1>Erreur technique</h1>
             <div class="resultat-carte" style="border-left-color: #E63946;">
-                <p>Impossible de se connecter à la base de données ou d'enregistrer l'élève.</p>
+                <p>Impossible de se connecter à la base de données ou de desinscrire l'élève.</p>
                 <p>Veuillez contacter l'administrateur.</p>
             </div>
         <?php endif; ?>

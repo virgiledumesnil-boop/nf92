@@ -1,52 +1,78 @@
+<?php
+$erreur = false;
+require 'connexion.php';
+    $requete = "SELECT * FROM themes WHERE supprime = 0";
+    $resultat = mysqli_query($connect,$requete);
+    if (!$resultat) {
+        die("Query failed: $requete" . mysqli_error($connect));
+    } 
+    else {
+        $resultats = mysqli_num_rows($resultat);
+        if($resultats == 0){
+            $erreur = true;
+            $erreur_type = "aucun_theme";
+        }
+        mysqli_close($connect);
+    }
+?>
 <!DOCTYPE html>
 <html lang="fr">
     <head>
         <meta charset="UTF-8">
-        <title>Supression d'un Thème</title>
+        <title>Suppression d'un thème</title>
         <link rel="stylesheet" href="style.css">
     </head>
     <body>
-        <h1>Suppression d'un Thème</h1>
+        <?php if ($erreur): ?>
 
-        <div class="form-container">
+            <h1>Corriger les informations</h1>
 
-            <form action="supprimer_theme.php" method="post" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce thème ? (vous pourrez le reactiver plus tard)');">
-
-                <div class="form-group">
-
+            <div class="form-container">
                 <?php
-
-                require 'connexion.php';
-
-                $requete = "SELECT `idtheme`,`nom` FROM themes WHERE supprime = 0";
-                $resultat = mysqli_query($connect,$requete);
-                if (!$resultat) {
-                    die("Query failed: $requete" . mysqli_error($connect));
-                } 
-                else {
-                    echo "<label for='theme'>Thèmes disponibles :</label>";
-                    echo "<select name='idtheme' size='1' required>";
-                    while ($row = mysqli_fetch_assoc($resultat)) {
-                        echo "<option value='" . $row['idtheme'] . "'>" . htmlspecialchars($row['nom']) . "</option>";
-                    }
-                    echo "</select>";
+                if ($erreur_type == "aucun_theme") {
+                    echo "<p class='texte-erreur'>Aucun thèmes à supprimer.</p>";
                 }
-                
-                echo <<< HTML
+                ?>
+            </div>
 
-                    </div>
+        <?php else: ?>
 
-                    <div class="form-actions">
-                        <input type="submit" style="background-color: var(--supprime);" value="Supprimer">
-                    </div>
-            </form>
-        </div>
+            <h1>Suppression d'un Thème</h1>
 
-HTML;
+            <div class="form-container">
 
-            
-    mysqli_close($connect);
-    ?>
-            
+                <form action="supprimer_theme.php" method="post" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce thème ? (vous pourrez le réactiver plus tard)');">
+
+                    <div class="form-group">
+
+                    <?php
+
+                    require 'connexion.php';
+
+                    $requete = "SELECT `idtheme`,`nom` FROM themes WHERE supprime = 0";
+                    $resultat = mysqli_query($connect,$requete);
+                    if (!$resultat) {
+                        die("Query failed: $requete" . mysqli_error($connect));
+                    } 
+                    else {
+                        echo "<label for='theme'>Thèmes disponibles :</label>";
+                        echo "<select name='idtheme' size='1' required>";
+                        while ($row = mysqli_fetch_assoc($resultat)) {
+                            echo "<option value='" . $row['idtheme'] . "'>" . htmlspecialchars($row['nom']) . "</option>";
+                        }
+                        echo "</select>";
+                        mysqli_close($connect);
+                    }
+                    
+                    ?>
+
+                        </div>
+
+                        <div class="form-actions">
+                            <input type="submit" style="background-color: var(--supprime);" value="Supprimer">
+                        </div>
+                </form>
+            </div>
+        <?php endif; ?>            
     </body>
 </html>

@@ -30,13 +30,6 @@ if (!$erreur) {
             $lecture_reussie = True;
         }
     }
-    mysqli_set_charset($connect, "utf8");
-    
-    $query = "SELECT * FROM inscription WHERE ideleve='$ideleve'";
-    $result = mysqli_query($connect, $query);
-    if ($result) {
-        $num_seances=mysqli_num_rows($result);
-    }
     mysqli_close($connect);
 }
 
@@ -64,7 +57,6 @@ if (!$erreur) {
                 <?php
 
                 require 'connexion.php';
-                mysqli_set_charset($connect,"utf8");
 
                 $requete = "SELECT `ideleve`,`nom`,`prenom`,`dateNaiss` FROM eleves WHERE 1";
                 $resultat = mysqli_query($connect,$requete);
@@ -80,9 +72,10 @@ if (!$erreur) {
                         echo "<option value='" . $row['ideleve'] . "' $selected>" . htmlspecialchars($row['prenom']) . " " . htmlspecialchars($row['nom']) . " né le " . htmlspecialchars($row['dateNaiss']) . "</option>";
                     }
                     echo "</select>";
+                    mysqli_close($connect);
                 }                
-                    if ($erreur_type=="ideleve"){echo"<span class='texte-erreur'>Veuillez selectioner un élève</span>";};
-                    if ($erreur_type == "inexistant"){echo "<span class='texte-erreur'>l'élève n'existe pas dans la base de donnée</span>";}
+                if ($erreur_type=="ideleve"){echo"<span class='texte-erreur'>Veuillez selectionner un élève</span>";};
+                if ($erreur_type == "inexistant"){echo "<span class='texte-erreur'>l'élève n'existe pas dans la base de données</span>";}
                 ?>
                     </div>
 
@@ -170,7 +163,7 @@ if (!$erreur) {
                 <?php endif; ?>               
 
                 <hr style="border: 0; border-top: 1px solid #e1e4e8; margin: 15px 0;">
-                <p style="color: #457B9D; font-weight: bold;">Voici le calendrier de l'élève que vous avez sélectioné</p>
+                <p style="color: #457B9D; font-weight: bold;">Voici le calendrier de l'élève que vous avez sélectionné</p>
                 <div class="back-home">
                     <a href="visualisation_calendrier_eleve.php" target="contenu" class="valider">Visualiser un autre calendrier</a>
                     <a href="accueil.html" target="contenu" class="continuer">Retour à l'accueil</a>
@@ -179,7 +172,7 @@ if (!$erreur) {
         <?php else: ?>
             <h1>Erreur technique</h1>
             <div class="resultat-carte" style="border-left-color: #E63946;">
-                <p>Impossible de se connecter à la base de données ou d'enregistrer l'élève.</p>
+                <p>Impossible de se connecter à la base de données ou de visualiser le calendrier de l'élève.</p>
                 <p>Veuillez contacter l'administrateur.</p>
             </div>
         <?php endif; ?>

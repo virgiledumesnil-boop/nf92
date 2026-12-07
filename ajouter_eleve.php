@@ -33,9 +33,6 @@ if (empty($nom)) {
     if ($age->y < 15) {
         $erreur = true;
         $erreur_type = "jeune";
-    } elseif ($age->y > 100) {
-        $erreur = true;
-        $erreur_type = "vieux";
     }
 }
 
@@ -96,16 +93,15 @@ if (!$erreur && !$homonyme) {
                     <div class="form-group">
                         <label for="prenom">Prénom :</label>
                         <input class="<?php if($erreur_type=="prenom"){echo"erreur-champ";} ?>" type="text" id="prenom" name="prenom" value="<?php echo htmlspecialchars($prenom); ?>" required>
-                        <?php if($erreur_type=="prenom"){echo"<span class='texte-erreur'>Veuillez saisir un Prenom</span>";} ?>
+                        <?php if($erreur_type=="prenom"){echo"<span class='texte-erreur'>Veuillez saisir un Prénom</span>";} ?>
                     </div>
 
                     <div class="form-group">
                         <label for="date_naissance">Date de naissance :</label>
-                        <input class="<?php if($erreur_type=="date" || $erreur_type=="jeune" || $erreur_type=="vieux" || $erreur_type=="futur" || $erreur_type=="futur2"){echo"erreur-champ";} ?>"type="date" id="date_naissance" name="date_naissance" value="<?php echo htmlspecialchars($date_naissance); ?>" required>
+                        <input class="<?php if($erreur_type=="date" || $erreur_type=="jeune" || $erreur_type=="futur" || $erreur_type=="futur2"){echo"erreur-champ";} ?>"type="date" id="date_naissance" name="date_naissance" value="<?php echo htmlspecialchars($date_naissance); ?>" required>
                         <?php if($erreur_type=="date"){echo"<span class='texte-erreur'>Veuillez saisir une date</span>";} ?>
                         <?php if($erreur_type=="jeune"){echo"<span class='texte-erreur'>Il faut avoir plus de 15 ans pour s'inscrire</span>";} ?>
-                        <?php if($erreur_type=="vieux"){echo"<span class='texte-erreur'>Il faut être âgé de moins de 100ans</span>";} ?>
-                        <?php if($erreur_type=="futur"){echo"<span class='texte-erreur'>Veuillez saisir une date anterieure a aujourdhui</span>";} ?>
+                        <?php if($erreur_type=="futur"){echo"<span class='texte-erreur'>Veuillez saisir une date anterieure a aujourd'hui</span>";} ?>
                         <?php if($erreur_type=="futur2"){echo"<span class='texte-erreur'>Veuillez saisir une date à 8 chiffres</span>";} ?>
                     </div>
                     <?php if($erreur){echo "<input type='hidden' name='confirme' value='False'>";} ?>
@@ -116,7 +112,7 @@ if (!$erreur && !$homonyme) {
                     </div>
 
                     <div>
-                        <?php if($homonyme){echo "<span class='texte-erreur'>Une personne avec le même nom existe déjà dans la base de donnée voulez vous continuer ? </span>";}; ?>
+                        <?php if($homonyme){echo "<span class='texte-erreur'>Une personne avec le même nom existe déjà dans la base de données voulez vous continuer ? </span>";}; ?>
                     </div>
 
                 </form>

@@ -45,10 +45,30 @@ if (!$erreur) {
 }
 
 if (!$erreur) {
+    require 'connexion.php';
+    $idtheme_sec = mysqli_real_escape_string($connect, $idtheme);
+    $query = "SELECT * FROM themes WHERE `Idtheme`='$idtheme_sec'";
+    $result = mysqli_query($connect, $query);
+    if ($result) {
+        if (mysqli_num_rows($result)==0){
+            $erreur = true;
+            $erreur_type = "theme_inexistant";
+        }
+        elseif (mysqli_fetch_assoc($result)['supprime']==1){
+            $erreur = true;
+            $erreur_type = "theme_supprime";
+        }
+    }
+    mysqli_close($connect);
+}
+
+if (!$erreur) {
     require 'connexion.php'; 
     $EffMax_sec = mysqli_real_escape_string($connect, $EffMax);
-    
-    $query = "INSERT INTO seances (idseance, DateSeance, EffMax, Idtheme) VALUES (NULL, '$date', '$EffMax_sec' ,'$idtheme')";
+    $idtheme_sec = mysqli_real_escape_string($connect, $idtheme);
+    $date_sec = mysqli_real_escape_string($connect, $date);
+
+    $query = "INSERT INTO seances (idseance, DateSeance, EffMax, Idtheme) VALUES (NULL, '$date_sec', '$EffMax_sec' ,'$idtheme_sec')";
     if (mysqli_query($connect, $query)) {
         $insertion_reussie = true;
         $insertion = "creation";
@@ -88,7 +108,7 @@ if (!$erreur) {
                 } 
                 else {
                     echo "<label for='theme'>Thèmes disponibles :</label>";
-                    $classe_select = ($erreur_type == "theme") ? "class='erreur-champ'" : "";
+                    $classe_select = ($erreur_type == "theme" || $erreur_type == "theme_supprime" || $erreur_type == "theme_inexistant") ? "class='erreur-champ'" : "";
                     echo "<select name='theme' id='theme' size='1' $classe_select required>";
                     while ($row = mysqli_fetch_assoc($resultat)) {
                         if ($row['supprime'] == 0) {
@@ -97,9 +117,11 @@ if (!$erreur) {
                         }
                     }
                     echo "</select>";
-                    if ($erreur_type=="theme") {
-                        echo "<span class='texte-erreur'>Veuillez sélectionner un thème</span>";
-                    }
+                    if ($erreur_type=="theme") {echo "<span class='texte-erreur'>Veuillez sélectionner un thème</span>";}
+                    if ($erreur_type=="theme_supprime") {echo "<span class='texte-erreur'>Le thème sélectionné est supprimé</span>";}
+                    if ($erreur_type=="theme_inexistant") {echo "<span class='texte-erreur'>Le thème sélectionné n'existe pas</span>";}
+
+                    mysqli_close($connect);
                 }
                 
                 ?>
@@ -120,7 +142,7 @@ if (!$erreur) {
                         <label for="EffMax">Effectif maximum</label>
                         <input type="number" name="EffMax" id="EffMax" value="<?php echo htmlspecialchars($EffMax); ?>" min="1" <?php if($erreur_type=="EffMax" || $erreur_type=="Effectif_négatif"){echo "class='erreur-champ'";} ?> required>
                         <?php if($erreur_type=="EffMax"){echo "<span class='texte-erreur'>veuillez rentrer un effectif max</span>";} ?>
-                        <?php if($erreur_type=="Effectif_négatif"){echo "<span class='texte-erreur'>L'effectif max doit etre positif et non nul";} ?>
+                        <?php if($erreur_type=="Effectif_négatif"){echo "<span class='texte-erreur'>L'effectif max doit être positif et non nul</span>";} ?>
                     </div>
 
                     <div class="form-actions">
@@ -144,7 +166,7 @@ if (!$erreur) {
                 <p><strong>Date :</strong> <?php echo htmlspecialchars($date); ?></p>
                 <p><strong>Effectif maximum :</strong> <?php echo htmlspecialchars($EffMax); ?></p>
                 <hr style="border: 0; border-top: 1px solid #e1e4e8; margin: 15px 0;">
-                <p style="color: #457B9D; font-weight: bold;">La séance a été ajouté avec succès à la base de données.</p>
+                <p style="color: #457B9D; font-weight: bold;">La séance a été ajoutée avec succès à la base de données.</p>
                 <div class="back-home">
                     <a href="ajout_seance.php" target="contenu" class="valider">Ajouter une autre séance</a>
                     <a href="accueil.html" target="contenu" class="continuer">Retour à l'accueil</a>
@@ -153,7 +175,7 @@ if (!$erreur) {
         <?php else: ?>
             <h1>Erreur technique</h1>
             <div class="resultat-carte" style="border-left-color: #E63946;">
-                <p>Impossible de se connecter à la base de données ou d'enregistrer l'élève.</p>
+                <p>Impossible de se connecter à la base de données ou d'enregistrer la séance.</p>
                 <p>Veuillez contacter l'administrateur.</p>
             </div>
         <?php endif; ?>

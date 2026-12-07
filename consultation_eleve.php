@@ -30,8 +30,9 @@
                         echo "<option value='" . $row['ideleve'] . "'>" . htmlspecialchars($row['prenom']) . " " . htmlspecialchars($row['nom']) . " né le " . htmlspecialchars($row['dateNaiss']) . "</option>";
                     }
                     echo "</select>";
+                    mysqli_close($connect);
                 }
-                mysqli_close($connect);
+                
                 ?>
                     </div>
                     <div class="form-actions">

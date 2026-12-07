@@ -1,20 +1,20 @@
 <?php
 date_default_timezone_set('Europe/Paris');
 
-$idseance = isset($_POST['seance']) ? intval($_POST['seance']) : '';
+$idseance_form = isset($_POST['seance']) ? intval($_POST['seance']) : '';
 
 $erreur = false;
 $notes = false;
 
 
-if (empty($idseance)) {
+if (empty($idseance_form)) {
 $erreur = true;
 $erreur_type="seance";
 }
 
 if(!$erreur){
     require 'connexion.php';
-    $query_inscription = "SELECT * FROM inscription WHERE `idseance`=" . $idseance . "";
+    $query_inscription = "SELECT * FROM inscription WHERE `idseance`=" . $idseance_form . "";
     $result_inscription = mysqli_query($connect,$query_inscription);
     if (!$result_inscription) {
         die("Query failed: $query_inscription" . mysqli_error($connect));
@@ -29,11 +29,12 @@ if(!$erreur){
             $notes = true;
         }
     }
+    mysqli_close($connect);
 }
 
 if(!$erreur){
     require 'connexion.php';
-    $query_seance = "SELECT * FROM seances WHERE `idseance`=" . $idseance . "";
+    $query_seance = "SELECT * FROM seances WHERE `idseance`=" . $idseance_form . "";
     $result_seance = mysqli_query($connect,$query_seance);
     if (!$result_seance) {
         die("Query failed: $query_seance" . mysqli_error($connect));
@@ -46,6 +47,7 @@ if(!$erreur){
             $erreur_type = "seance_futur";
         }
     }
+    mysqli_close($connect);
 }
 
 ?>
@@ -80,7 +82,7 @@ if(!$erreur){
                 } 
                 else {
                     echo "<label for='seance'>Séances disponibles :</label>";
-                    echo "<select name='seance' size='1' class='erreur-champ' required>";
+                    echo "<select name='seance' size='1' id='seance' class='erreur-champ' required>";
                     while ($row = mysqli_fetch_assoc($resultat)) {
 
                         $idseance = $row['idseance'];
@@ -96,14 +98,14 @@ if(!$erreur){
                             } 
                             else {
                                 $theme = mysqli_fetch_assoc($resultat_theme);
-
-                                echo "<option value='" . $row['idseance'] . "' required> Séance du " . htmlspecialchars($row['DateSeance']) . " sur le theme " . htmlspecialchars($theme['nom']) . "</option>";
+                                $selected = ($idseance == $idseance_form) ? "selected" : "";
+                                echo "<option value='" . $row['idseance'] . "' " . $selected . "> Séance du " . htmlspecialchars($row['DateSeance']) . " sur le theme " . htmlspecialchars($theme['nom']) . "</option>";
                             }
                         }
                         
                     }
                     echo "</select>";
-                    if($erreur_type=="pas d'eleves"){echo "<span class='texte-erreur'>Aucuns élèves n'est inscrits à cette séance</span>";};
+                    if($erreur_type=="pas d'eleves"){echo "<span class='texte-erreur'>Aucun élèves n'est inscrits à cette séance</span>";};
                     if($erreur_type=="seance"){echo "<span class='texte-erreur'>Veuillez saisir une séance</span>";};
                     if($erreur_type=="seance_futur"){echo "<span class='texte-erreur'>La séance n'est pas encore passée</span>";}
 
@@ -126,13 +128,13 @@ if(!$erreur){
                 <?php
                 require 'connexion.php';
 
-                $query_inscription = "SELECT * FROM inscription WHERE idseance = $idseance";
+                $query_inscription = "SELECT * FROM inscription WHERE idseance = $idseance_form";
                 $result_inscription = mysqli_query($connect, $query_inscription);
 
                 if (!$result_inscription) {
                     die("Query failed: $query_inscription" . mysqli_error($connect));
                 } else {
-                    echo "<input type='hidden' name='idseance' value='$idseance'>";
+                    echo "<input type='hidden' name='idseance' value='$idseance_form'>";
 
                     while ($row = mysqli_fetch_assoc($result_inscription)) {
                         $ideleve = $row['ideleve'];
@@ -166,7 +168,7 @@ if(!$erreur){
         <?php else: ?>
             <h1>Erreur technique</h1>
             <div class="resultat-carte" style="border-left-color: #E63946;">
-                <p>Impossible de se connecter à la base de données ou d'enregistrer l'élève.</p>
+                <p>Impossible de se connecter à la base de données ou de valider la séance.</p>
                 <p>Veuillez contacter l'administrateur.</p>
             </div>
         <?php endif; ?>
