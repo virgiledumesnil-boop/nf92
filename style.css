@@ -18,7 +18,7 @@
 
 body {
     padding: 0 12px;
-    background: #f5f6f8;
+    background: #ffffff;
     font-family: 'Manrope', sans-serif;
 }
 
@@ -104,6 +104,12 @@ h2{
     justify-content: center;
     height: 90vh;
     max-width: 100%;
+}
+#accueil{
+    text-align: center;
+    font-size: clamp(1.1rem, 2.5vw, 1.8rem);
+    color: #1a1a1f;
+    font-family: 'Montserrat', sans-serif;
 }
  /* ----------Formulaires---------- */
 /* --- Formulaire : Conteneur --- */

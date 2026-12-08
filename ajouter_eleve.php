@@ -1,10 +1,8 @@
 <?php
-// Récupération des données du formulaire
+// Récupération des données envoyées par ajout_eleve.html
 $nom = isset($_POST['nom']) ? $_POST['nom'] : '';
 $prenom = isset($_POST['prenom']) ? $_POST['prenom'] : '';
 $date_naissance = isset($_POST['date_naissance']) ? $_POST['date_naissance'] : '';
-$confirme = isset($_POST['confirme']) ? $_POST['confirme'] : '';
-if($confirme=="False"){$confirme=False;}elseif($confirme=="True"){$confirme=True;};
 
 date_default_timezone_set('Europe/Paris');
 $date = date('Y-m-d');
@@ -37,20 +35,20 @@ if (empty($nom)) {
     }
 }
 
-// On regarde si un élève avec le même nom et prénom existe déjà (sauf si déjà confirmé)
-$homonyme=false;
-if (!$erreur && !$confirme) {
+// On regarde si un élève avec le même nom et prénom existe déjà en base
+$homonyme = false;
+if (!$erreur) {
     require 'connexion.php';
-    $nom_sec = mysqli_real_escape_string($connect,$nom);
-    $prenom_sec = mysqli_real_escape_string($connect,$prenom);
-    
+    $nom_sec = mysqli_real_escape_string($connect, $nom);
+    $prenom_sec = mysqli_real_escape_string($connect, $prenom);
+
     $query = "SELECT * FROM eleves WHERE nom='$nom_sec' AND prenom='$prenom_sec'";
     $result = mysqli_query($connect, $query);
     if (!$result) {
         die("Query failed: $query " . mysqli_error($connect));
     } else {
-        if (mysqli_num_rows($result)>0) {
-            $homonyme = True;
+        if (mysqli_num_rows($result) > 0) {
+            $homonyme = true;
         }
     }
     mysqli_close($connect);
@@ -58,21 +56,20 @@ if (!$erreur && !$confirme) {
 
 $insertion_reussie = false;
 
-// Insertion en base uniquement s'il n'y a ni erreur ni homonyme non confirmé
+// S'il n'y a ni erreur ni homonyme, on insère directement l'élève
 if (!$erreur && !$homonyme) {
     require 'connexion.php';
-        
+
     $nom_sec = mysqli_real_escape_string($connect, $nom);
     $prenom_sec = mysqli_real_escape_string($connect, $prenom);
     $date_de_naissance_sec = mysqli_real_escape_string($connect, $date_naissance);
-    
+
     $query = "INSERT INTO eleves (ideleve, nom, prenom, dateNaiss, dateInscription) VALUES (NULL, '$nom_sec', '$prenom_sec', '$date_de_naissance_sec', '$date')";
     if (mysqli_query($connect, $query)) {
         $insertion_reussie = true;
     }
     mysqli_close($connect);
 }
-
 ?>
 
 <!DOCTYPE html>
@@ -83,48 +80,61 @@ if (!$erreur && !$homonyme) {
         <link rel="stylesheet" href="style.css">
     </head>
     <body>
-        <?php if ($erreur || $homonyme): ?>
-
-            <?php if($erreur){echo "<h1>Corriger les informations</h1>";}; ?>
-            <?php if($homonyme){echo "<h1>Confirmer les informations</h1>";}; ?>
+        <?php if ($erreur): ?>
+            <h1>Corriger les informations</h1>
             <div class="form-container">
                 <form action="ajouter_eleve.php" method="POST">
 
                     <div class="form-group">
                         <label for="nom">Nom :</label>
-                        <input <?php if($erreur_type=="nom"){echo "class='erreur-champ'";} ?> type="text" id="nom" name="nom" value="<?php echo htmlspecialchars($nom); ?>" required>
-                        <?php if($erreur_type=="nom"){echo"<span class='texte-erreur'>Veuillez saisir un Nom</span>";} ?>
+                        <input <?php if ($erreur_type == "nom") { echo "class='erreur-champ'"; } ?> type="text" id="nom" name="nom" value="<?php echo htmlspecialchars($nom); ?>" required>
+                        <?php if ($erreur_type == "nom") { echo "<span class='texte-erreur'>Veuillez saisir un Nom</span>"; } ?>
                     </div>
 
                     <div class="form-group">
                         <label for="prenom">Prénom :</label>
-                        <input class="<?php if($erreur_type=="prenom"){echo"erreur-champ";} ?>" type="text" id="prenom" name="prenom" value="<?php echo htmlspecialchars($prenom); ?>" required>
-                        <?php if($erreur_type=="prenom"){echo"<span class='texte-erreur'>Veuillez saisir un Prénom</span>";} ?>
+                        <input class="<?php if ($erreur_type == "prenom") { echo "erreur-champ"; } ?>" type="text" id="prenom" name="prenom" value="<?php echo htmlspecialchars($prenom); ?>" required>
+                        <?php if ($erreur_type == "prenom") { echo "<span class='texte-erreur'>Veuillez saisir un Prénom</span>"; } ?>
                     </div>
 
                     <div class="form-group">
                         <label for="date_naissance">Date de naissance :</label>
-                        <input class="<?php if($erreur_type=="date" || $erreur_type=="jeune" || $erreur_type=="futur" || $erreur_type=="futur2"){echo"erreur-champ";} ?>"type="date" id="date_naissance" name="date_naissance" value="<?php echo htmlspecialchars($date_naissance); ?>" required>
-                        <?php if($erreur_type=="date"){echo"<span class='texte-erreur'>Veuillez saisir une date</span>";} ?>
-                        <?php if($erreur_type=="jeune"){echo"<span class='texte-erreur'>Il faut avoir plus de 15 ans pour s'inscrire</span>";} ?>
-                        <?php if($erreur_type=="futur"){echo"<span class='texte-erreur'>Veuillez saisir une date anterieure a aujourd'hui</span>";} ?>
-                        <?php if($erreur_type=="futur2"){echo"<span class='texte-erreur'>Veuillez saisir une date à 8 chiffres</span>";} ?>
+                        <input class="<?php if ($erreur_type == "date" || $erreur_type == "jeune" || $erreur_type == "futur" || $erreur_type == "futur2") { echo "erreur-champ"; } ?>" type="date" id="date_naissance" name="date_naissance" value="<?php echo htmlspecialchars($date_naissance); ?>" required>
+                        <?php if ($erreur_type == "date") { echo "<span class='texte-erreur'>Veuillez saisir une date</span>"; } ?>
+                        <?php if ($erreur_type == "jeune") { echo "<span class='texte-erreur'>Il faut avoir plus de 15 ans pour s'inscrire</span>"; } ?>
+                        <?php if ($erreur_type == "futur") { echo "<span class='texte-erreur'>Veuillez saisir une date antérieure à aujourd'hui</span>"; } ?>
+                        <?php if ($erreur_type == "futur2") { echo "<span class='texte-erreur'>Veuillez saisir une date à 8 chiffres</span>"; } ?>
                     </div>
-                    <!-- Si c'est un homonyme, on passe confirme à True pour valider au prochain envoi -->
-                    <?php if($erreur){echo "<input type='hidden' name='confirme' value='False'>";} ?>
-                    <?php if($homonyme){echo "<input type='hidden' name='confirme' value='True'>";} ?>
 
                     <div class="form-actions">
-                        <input type="submit" value="<?php if($erreur){echo"Corriger les informations";}else{echo "Confirmer l'homonyme";}; ?>">
-                        <a href="ajout_eleve.html" target="contenu" class="continuer">Abandoner l'enregistrement</a>
-                    </div>
-
-                    <div>
-                        <?php if($homonyme){echo "<span class='texte-erreur'>Une personne avec le même nom existe déjà dans la base de données voulez vous continuer ? </span>";}; ?>
+                        <input type="submit" value="Corriger les informations">
+                        <a href="ajout_eleve.html" target="contenu" class="continuer">Abandonner</a>
                     </div>
 
                 </form>
             </div>
+
+        <?php elseif ($homonyme): ?>
+            <!-- Homonyme détecté : on transmet les données en champs cachés à valider_eleve.php -->
+            <h1>Homonyme détecté</h1>
+            <div class="resultat-carte" style="border-left-color: var(--supprime);">
+                <p>Un élève portant déjà le nom <strong><?php echo htmlspecialchars($prenom . " " . $nom); ?></strong> existe dans la base de données.</p>
+                <p><strong>Date de naissance saisie :</strong> <?php echo htmlspecialchars($date_naissance); ?> (<?php echo $age->y; ?> ans)</p>
+                <hr style="border: 0; border-top: 1px solid #e1e4e8; margin: 15px 0;">
+                <p style="font-weight: bold;">Souhaitez-vous tout de même enregistrer ce nouvel élève ?</p>
+
+                <form action="valider_eleve.php" method="POST">
+                    <input type="hidden" name="nom" value="<?php echo htmlspecialchars($nom); ?>">
+                    <input type="hidden" name="prenom" value="<?php echo htmlspecialchars($prenom); ?>">
+                    <input type="hidden" name="date_naissance" value="<?php echo htmlspecialchars($date_naissance); ?>">
+
+                    <div class="form-actions">
+                        <button type="submit" name="choix" value="oui" class="valider">Oui, confirmer l'ajout</button>
+                        <button type="submit" name="choix" value="non" class="continuer">Non, abandonner</button>
+                    </div>
+                </form>
+            </div>
+
         <?php elseif ($insertion_reussie): ?>
             <h1>Opération réussie</h1>
             <div class="resultat-carte">
@@ -140,6 +150,7 @@ if (!$erreur && !$homonyme) {
                     <a href="accueil.html" target="contenu" class="continuer">Retour à l'accueil</a>
                 </div>
             </div>
+
         <?php else: ?>
             <h1>Erreur technique</h1>
             <div class="resultat-carte" style="border-left-color: #E63946;">
