@@ -92,11 +92,6 @@ h2{
     outline: 3px solid var(--primaire);
     outline-offset: 3px;
 }
-.menu-link.active {
-    background: white;
-    border-left: 4px solid var(--primaire);
-    color: var(--primaire);
-}
 /* ----------Acueil---------- */
 .voiture{
     display: flex;
