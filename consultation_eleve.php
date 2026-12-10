@@ -19,7 +19,7 @@
                 // Chargement de la liste des élèves présents en base
                 require 'connexion.php';
 
-                $requete = "SELECT `ideleve`,`nom`,`prenom`,`dateNaiss` FROM eleves WHERE 1";
+                $requete = "SELECT `ideleve`,`nom`,`prenom`,`dateNaiss` FROM eleves ORDER BY `nom` ASC, `prenom` ASC";
                 $resultat = mysqli_query($connect,$requete);
                 if (!$resultat) {
                     die("Query failed: $requete" . mysqli_error($connect));
